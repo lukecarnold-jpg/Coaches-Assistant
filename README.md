@@ -282,6 +282,7 @@ The class filter matters: without it the run also includes the profile generator
 
 ## High-level project structure
 
+- Watch app (`wear/`, Wear OS): shows only the phone's substitution alerts for now. The phone computes each suggestion and sends it over the Wear Data Layer (`app/.../ui/WatchSubAlerts.kt`); the watch shows it as a notification and a screen, and its Sub now action sends the swap back, which the phone makes (`app/.../ui/WatchSubNowService.kt`). The shared message format is in `shared/.../data/WatchContract.kt`. The watch needs the phone connected, and alerts follow the phone's substitution notification setting.
 - App entry
   - `app/src/main/java/com/lonrad/coachesassistant/MainActivity.kt` — routes between the sport landing screen and the per-sport app shell (`SportApp`), and creates the view models (sport-keyed `AppViewModel` and `DataViewModel`, plus `SettingsViewModel` and `TrainingViewModel`, and one app-wide `GameSyncViewModel` that keeps Game Day mode, the clock notification, and sub reminders in step with every sport's games)
 - Sport layer

@@ -100,6 +100,7 @@ object SubReminders {
 
             suggestion.key != lastNotified -> {
                 notify(context, gameId, suggestion)
+                WatchSubAlerts.publish(context, gameId, suggestion)
                 suggestion.key
             }
 
@@ -149,8 +150,15 @@ object SubReminders {
         NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
     }
 
+    /** Makes the swap a sub alert suggested, whether from the phone or a watch, then clears the alert. */
+    suspend fun makeSwap(context: Context, gameId: Long, playerOn: Long, playerOff: Long) {
+        GameRepository(AppDatabase.getInstance(context)).substitute(gameId, playerOn, playerOff)
+        cancel(context)
+    }
+
     fun cancel(context: Context) {
         NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID)
+        WatchSubAlerts.clear(context)
     }
 
     private fun ensureChannel(context: Context) {
@@ -178,8 +186,7 @@ class SubNowReceiver : BroadcastReceiver() {
         val pending = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                GameRepository(AppDatabase.getInstance(appContext)).substitute(gameId, playerOn, playerOff)
-                SubReminders.cancel(appContext)
+                SubReminders.makeSwap(appContext, gameId, playerOn, playerOff)
             } finally {
                 pending.finish()
             }

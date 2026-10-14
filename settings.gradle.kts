@@ -25,4 +25,5 @@ dependencyResolutionManagement {
 rootProject.name = "CoachesAssistant"
 include(":app")
 include(":shared")
+include(":wear")
 include(":baselineprofile")

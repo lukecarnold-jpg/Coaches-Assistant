@@ -172,6 +172,8 @@ android {
 dependencies {
     // The data layer (Room database, repositories, backup and CSV formats); see :shared.
     implementation(project(":shared"))
+    // Sends substitution alerts to a paired watch, and receives its Sub now requests; see ui/WatchSubAlerts.kt.
+    implementation(libs.play.services.wearable)
 
     implementation(libs.material)
 

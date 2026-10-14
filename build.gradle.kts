@@ -33,11 +33,11 @@ val ktlintRules = mapOf(
 
 spotless {
     kotlin {
-        target("app/src/**/*.kt", "shared/src/**/*.kt", "baselineprofile/src/**/*.kt")
+        target("app/src/**/*.kt", "shared/src/**/*.kt", "wear/src/**/*.kt", "baselineprofile/src/**/*.kt")
         ktlint(libs.versions.ktlint.get()).editorConfigOverride(ktlintRules)
     }
     kotlinGradle {
-        target("*.gradle.kts", "app/*.gradle.kts", "shared/*.gradle.kts", "baselineprofile/*.gradle.kts")
+        target("*.gradle.kts", "app/*.gradle.kts", "shared/*.gradle.kts", "wear/*.gradle.kts", "baselineprofile/*.gradle.kts")
         ktlint(libs.versions.ktlint.get()).editorConfigOverride(ktlintRules)
     }
 }

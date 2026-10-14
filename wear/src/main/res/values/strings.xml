@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Coaches Assistant</string>
+    <string name="sub_title">Time to sub</string>
+    <string name="sub_off_line">%1$s off (%2$s ahead)</string>
+    <string name="sub_on_line">%1$s on (%2$s behind)</string>
+    <string name="sub_now">Sub now</string>
+    <string name="no_sub_due">No sub due</string>
+    <string name="phone_not_reachable">Can\'t reach your phone</string>
+    <string name="sub_alerts_channel">Substitutions</string>
+    <string name="sub_alerts_channel_description">Substitution alerts from your phone</string>
+</resources>
