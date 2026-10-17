@@ -5,6 +5,7 @@ import com.google.android.gms.tasks.Tasks
 import com.google.android.gms.wearable.MessageEvent
 import com.google.android.gms.wearable.Wearable
 import com.google.android.gms.wearable.WearableListenerService
+import com.lonrad.coachesassistant.BuildConfig
 import com.lonrad.coachesassistant.data.SubNowRequest
 import com.lonrad.coachesassistant.data.SubNowResult
 import com.lonrad.coachesassistant.data.WatchPaths
@@ -32,10 +33,16 @@ class WatchSubNowService : WearableListenerService() {
             Tasks.await(answer, ANSWER_TIMEOUT_SECONDS, TimeUnit.SECONDS)
         } catch (e: ExecutionException) {
             // The watch went out of range; it says the phone didn't answer.
-            Log.w(TAG, "Couldn't send the Sub now result to the watch", e)
+            logSendFailure(e)
         } catch (e: TimeoutException) {
-            Log.w(TAG, "Couldn't send the Sub now result to the watch", e)
+            logSendFailure(e)
         }
+    }
+
+    // A release build logs only the failure's type, like launchSafely.
+    private fun logSendFailure(e: Exception) {
+        val message = "Couldn't send the Sub now result to the watch"
+        if (BuildConfig.DEBUG) Log.w(TAG, message, e) else Log.w(TAG, "$message: ${e.javaClass.simpleName}")
     }
 
     private companion object {
