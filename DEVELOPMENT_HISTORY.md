@@ -277,6 +277,14 @@ Tagged `v4.2.0` in October 2026.
 **App ID**
 - Application ID, namespace, and Kotlin package renamed from `com.lukearnold.coachesassistant` to `com.lonrad.coachesassistant`, before the first Google Play upload makes the ID permanent. Installs of 4.0–4.2 move their data across with Settings → Backup and Restore (README, "Moving from the old app")
 
+**Watch app**
+- A Wear OS companion app shows substitution alerts on the coach's wrist, as a buzzing notification and on its screen, with a Sub now button that makes the swap on the phone. The phone works out each suggestion and the watch keeps no game data; alerts follow the phone's "Notify me when it's time to sub" setting, whose description now says so
+- After Sub now, the watch says whether the sub was made, wasn't (the lineup changed on the phone first), or the phone couldn't be reached or didn't answer, and buzzes once or twice to match
+- An alert clears when its game ends, and the watch hides any alert older than 30 minutes; the phone's own sub notification isn't also forwarded to the watch
+- The watch app is in English, Spanish, French, and Italian, using the phone app's wording
+- The data layer moved into a `:shared` library module so the watch app can use it
+- The watch app is signed with the phone's release key (the Wear Data Layer requires it) and gets its own `versionCode` (the phone's plus 1,000,000,000); CI keeps its signed bundle and R8 mapping
+
 **Training**
 - Each generated drill can be reported, as Google Play's AI-generated content policy requires: a reason and optional details, then the drill comes off the list and the coach's email app opens with the report (the drill, how it was generated, and the app and Android versions; never the API key or an "Other" endpoint's address). The privacy policy describes it
 
@@ -287,10 +295,10 @@ Tagged `v4.2.0` in October 2026.
 - The Gradle wrapper checks the distribution's SHA-256 checksum
 
 ## Current repository review
-- Two modules: the app (`:app`) and `:baselineprofile`, which generates the baseline profile and holds a startup benchmark.
-- `./gradlew testDebugUnitTest` passes 258 tests on the JVM (Robolectric where Android is needed), and `./gradlew connectedDebugAndroidTest` runs one instrumented smoke test on an emulator; `./gradlew lintDebug` has one warning, that Kotlin 2.4.21 is out (lint can see the Kotlin version now that it's in the version catalog); `./gradlew spotlessCheck` passes; `./gradlew assembleRelease` builds with R8 minification, resource shrinking, and the baseline profile.
+- Four modules: the phone app (`:app`), the data layer (`:shared`), the Wear OS app (`:wear`), and `:baselineprofile`, which generates the baseline profile and holds a startup benchmark.
+- `./gradlew testDebugUnitTest` passes 272 tests on the JVM (Robolectric where Android is needed), and `./gradlew connectedDebugAndroidTest` runs one instrumented smoke test on an emulator; `./gradlew lintDebug` has no errors, and its warnings are newer dependency versions being available (plus, on the watch, a suggestion to add data extraction rules, though the watch stores no data); `./gradlew spotlessCheck` passes; `./gradlew assembleRelease` builds with R8 minification, resource shrinking, and the baseline profile.
 - Room schema version 15, with every migration from version 5 tested against the exported schemas.
 - 17 sports: 16 share one rotation-tracking engine, configured per sport (on-court size, minimum to field a team, positions, periods, scoring, infraction, keeper position), and cricket is recorded as scorecards with a field plan.
 - The training assistant works for every sport, with the provider and API key chosen in Settings (keys encrypted with an Android Keystore key); in debug builds, Gemini also falls back to `GEMINI_API_KEY` in `local.properties`.
-- The app is local-first: no backend, cloud sync, accounts, analytics, or crash reporting. The only network traffic is drill generation.
-- Before publishing: create the upload key, fill in and host the privacy policy, and declare the foreground service in Play Console (see README, "Publishing"). The latest release tag is `v4.2.0`.
+- The app is local-first: no backend, cloud sync, accounts, analytics, or crash reporting. The only internet traffic it makes itself is drill generation; substitution alerts go to the coach's paired watch through Google Play services' Wear Data Layer.
+- Before publishing: create the upload key, fill in and host the privacy policy, and declare the foreground service in Play Console (see README, "Publishing"), and upload the watch bundle to the Wear OS track. The privacy policy now describes the watch alerts; update its effective date, and Play's Data safety form if needed, before publishing it. The latest release tag is `v4.2.0`.

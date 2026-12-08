@@ -572,7 +572,7 @@
     <string name="suggest_substitutions_setting">Suggerisci cambi</string>
     <string name="suggest_substitutions_setting_description">Quando un giocatore in campo è 2 minuti avanti rispetto a una quota equa del tempo di gioco e uno in panchina è 2 minuti indietro, la scheda Partita suggerisce di scambiarli.</string>
     <string name="notify_substitutions_setting">Avvisami quando è ora di un cambio</string>
-    <string name="notify_substitutions_setting_description">Invia anche il suggerimento come notifica, con un pulsante Cambia ora, mentre il cronometro corre. Funziona con l’app aperta o in background. Con la modalità Giorno partita attiva arriva in silenzio, a meno che tu non consenta Coaches Assistant nelle impostazioni della modalità Giorno partita (Impostazioni del telefono → Modalità → Giorno partita).</string>
+    <string name="notify_substitutions_setting_description">Invia anche il suggerimento come notifica, con un pulsante Cambia ora, mentre il cronometro corre. Funziona con l’app aperta o in background. Con l’app Coaches Assistant per smartwatch arriva anche sull’orologio, e puoi fare il cambio da lì. Con la modalità Giorno partita attiva arriva in silenzio, a meno che tu non consenta Coaches Assistant nelle impostazioni della modalità Giorno partita (Impostazioni del telefono → Modalità → Giorno partita).</string>
     <!-- Cricket -->
     <string name="cricket_score_line" tools:ignore="PluralsCandidate">Noi %1$d/%2$d – %3$d/%4$d %5$s</string>
     <string name="cricket_score_line_no_opponent" tools:ignore="PluralsCandidate">Noi %1$d/%2$d – %3$d/%4$d Loro</string>

@@ -69,4 +69,17 @@ class SubRemindersTest {
         SubReminders.cancel(app)
         assertTrue(shadowOf(app.getSystemService(NotificationManager::class.java)).allNotifications.isEmpty())
     }
+
+    @Test
+    fun alert_staysWhileItsGameIsUnfinished_andGoesWhenItEnds() {
+        shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        val notifications = shadowOf(app.getSystemService(NotificationManager::class.java))
+        SubReminders.notify(app, gameId = 3, suggestion)
+
+        SubReminders.cancelUnlessPlaying(app, unfinishedGameIds = listOf(3L, 5L))
+        assertEquals(1, notifications.allNotifications.size)
+
+        SubReminders.cancelUnlessPlaying(app, unfinishedGameIds = listOf(5L))
+        assertTrue(notifications.allNotifications.isEmpty())
+    }
 }

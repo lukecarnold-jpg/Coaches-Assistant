@@ -260,7 +260,11 @@ internal fun formatDate(timeMillis: Long): String {
     return formatter.format(Date(timeMillis))
 }
 
-internal fun formatDuration(millis: Long): String {
+/**
+ * Minutes and seconds (00:00), how playing time and the game clock read everywhere: on the phone,
+ * on the watch, and in CSV exports.
+ */
+fun formatDuration(millis: Long): String {
     val totalSeconds = millis / 1000
     val minutes = totalSeconds / 60
     val seconds = totalSeconds % 60

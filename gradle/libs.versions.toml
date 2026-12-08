@@ -1,5 +1,5 @@
 [versions]
-agp = "9.4.1"
+agp = "9.5.3"
 # The Compose compiler plugin is versioned with Kotlin.
 kotlin = "2.4.21"
 ksp = "2.3.12"
@@ -22,10 +22,15 @@ baselineProfile = "1.5.0"
 profileInstaller = "1.4.1"
 uiautomator = "2.4.0"
 androidxTestExtJunit = "1.3.0"
+playServicesWearable = "20.0.1"
+wearCompose = "1.7.1"
 spotless = "8.10.4"
 ktlint = "1.8.0"
 
 [libraries]
+play-services-wearable = { group = "com.google.android.gms", name = "play-services-wearable", version.ref = "playServicesWearable" }
+wear-compose-material3 = { group = "androidx.wear.compose", name = "compose-material3", version.ref = "wearCompose" }
+wear-compose-foundation = { group = "androidx.wear.compose", name = "compose-foundation", version.ref = "wearCompose" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }

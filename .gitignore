@@ -16,6 +16,7 @@
 .DS_Store
 /build
 /shared/build
+/wear/build
 /captures
 .externalNativeBuild
 .cxx

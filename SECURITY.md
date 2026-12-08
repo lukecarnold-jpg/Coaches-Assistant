@@ -44,10 +44,11 @@ Test against your own installation and your own data. Don't access other people'
 
 ## Scope
 
-In scope: the Android app in this repository, including:
+In scope: the Android app and its Wear OS companion app in this repository, including:
 
 - how it stores API keys and local data,
 - its network requests to AI providers,
+- what the phone and watch apps send each other,
 - backup, restore, and CSV import and export,
 - its exported components and permissions,
 - its build, signing, and CI configuration.
@@ -67,7 +68,8 @@ These are the properties the app is built to keep, so a report that breaks one o
 ### Data and privacy
 
 - **No backend.** Rosters, games, and notes stay on the device. The app has no accounts, advertising, analytics, or crash reporting. See the [privacy policy](docs/privacy-policy.md).
-- **Minimal network traffic.** The only network traffic is drill generation. It sends the selected sport, age group, and app language, plus your API key, to the provider you chose. No player names, game data, or notes are sent.
+- **Minimal network traffic.** The only internet traffic the app makes itself is drill generation. It sends the selected sport, age group, and app language, plus your API key, to the provider you chose. No player names, game data, or notes are sent.
+- **Watch alerts carry two names.** With the watch app installed and sub notifications on, each substitution alert goes to the paired watch: the two players' names (as the app shows them) and jersey numbers, how far each is from an even share of playing time, and the game's ID. Google Play services' Wear Data Layer carries it, directly over Bluetooth or Wi-Fi, or through Google's servers when the watch isn't connected to the phone directly. The phone deletes the alert when the suggestion goes away or the game ends, and the watch stores nothing else.
 
 ### API keys
 
@@ -84,13 +86,13 @@ These are the properties the app is built to keep, so a report that breaks one o
 
 ### Platform
 
-- **One exported component.** The launcher activity is the only exported component. The notification receivers and the substitution reminder service aren't exported.
-- **Permissions only when needed.** Notifications, local network access, and Do Not Disturb access are requested only when you turn on the feature that needs them.
+- **Few exported components.** On the phone, the launcher activity and `WatchSubNowService` are exported; on the watch, its launcher activity and `SubAlertListenerService`. The two services must be exported for Google Play services to deliver Wear Data Layer events, and it delivers them only between apps with the same application ID signed with the same key, so another app can't send them a fake alert or Sub now. A Sub now is checked against the game's current lineup before anything changes. The notification receivers and the substitution reminder service aren't exported.
+- **Permissions only when needed.** Notifications, local network access, and Do Not Disturb access are requested only when you turn on the feature that needs them. The watch app asks for notifications when it's first opened (alerts are all it does), and uses vibration to signal whether a Sub now was made.
 - **Exported CSVs are safe to open in a spreadsheet.** Values that start with `=`, `+`, `-`, or `@` are written with a leading `'`, so a spreadsheet shows them as text instead of running them as formulas. Re-importing a roster removes the `'` again.
 
 ### Build and release
 
-- **Signing keys stay out of the repository.** Release builds are signed with an upload key kept outside the repository. On Google Play, Play App Signing holds the app-signing key.
+- **Signing keys stay out of the repository.** Release builds are signed with an upload key kept outside the repository. On Google Play, Play App Signing holds the app-signing key. The phone and watch apps are signed with the same key, which the Wear Data Layer requires before they can talk.
 - **Signing secrets aren't exposed to pull requests.** CI uses the signing secrets only on pushes to `master`, never on pull request builds. Pull requests from forks run CI with no access to repository secrets.
 - **Read-only CI token.** The CI workflow sets its GitHub token to read-only itself, rather than relying on the repository's default.
 - **Pinned CI actions.** Every GitHub Action is pinned to a full commit SHA, so a moved or compromised tag can't change the code that runs next to the signing keystore.
@@ -106,5 +108,6 @@ These are deliberate trade-offs, not vulnerabilities. Reports that show a practi
 
 - **Local data isn't encrypted by the app.** The database and settings rely on Android's app sandbox and the device's file-based encryption. A locked, encrypted phone protects them, while a rooted or unlocked one doesn't.
 - **Android backups include rosters and games.** If Android backup is turned on, the database is included in the device's backup, protected however Android protects that backup. API keys are not included.
+- **Alerts show on the watch face.** A substitution alert, with two players' names, shows on the watch and in its notifications, like any notification, until it's cleared or 30 minutes pass.
 - **Exported files are plain text.** Backup files, CSVs, and notes you export aren't encrypted. They contain player names and game details, so store and share them with care.
 - **The local network check is name-based.** It looks at the host name without resolving it, so a name on a private domain, or a bare single-label name, could still point at a public address. It guards against mistakes rather than guaranteeing that plain HTTP stays on the local network.

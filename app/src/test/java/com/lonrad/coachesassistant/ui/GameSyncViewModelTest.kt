@@ -1,5 +1,6 @@
 package com.lonrad.coachesassistant.ui
 
+import android.Manifest
 import android.app.Application
 import android.app.NotificationManager
 import android.content.Context
@@ -8,10 +9,12 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.lonrad.coachesassistant.data.AppDatabase
 import com.lonrad.coachesassistant.data.GameRepository
+import com.lonrad.coachesassistant.data.PlayerEntity
 import com.lonrad.coachesassistant.data.Sport
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -68,5 +71,31 @@ class GameSyncViewModelTest {
 
         runBlocking { repository.deleteGame(soccerGame) }
         awaitUntil { gameDay.activeGameId.value == null }
+    }
+
+    @Test
+    fun endingAGame_clearsItsSubAlert_butNotAnotherGames() {
+        shadowOf(application).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        val notifications = shadowOf(application.getSystemService(NotificationManager::class.java))
+        fun stat(id: Long, onCourt: Boolean) = PlayerGameStat(
+            player = PlayerEntity(id = id, name = "P$id", jerseyNumber = id.toInt()),
+            points = 0, fouls = 0, mvpVotes = 0, timesSubbedOff = 0, onCourt = onCourt,
+            currentShiftTimeMillis = 0L, currentBenchTimeMillis = 0L, shiftStartGameTimeMillis = null, totalTimeMillis = 0L,
+        )
+        val suggestion = SubSuggestion(stat(4, onCourt = true), stat(7, onCourt = false), 150_000L, 130_000L)
+        val game = runBlocking { repository.createGame(Sport.BASKETBALL, "Round 1", "Hawks") }
+        val otherGame = runBlocking { repository.createGame(Sport.SOCCER, "Round 1", "Rovers") }
+        SubReminders.notify(application, game, suggestion)
+        GameSyncViewModel(application, repository, gameDay)
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(1, notifications.allNotifications.count { it.channelId == "sub_reminders" })
+
+        runBlocking { repository.endGame(otherGame) }
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(1, notifications.allNotifications.count { it.channelId == "sub_reminders" })
+
+        runBlocking { repository.endGame(game) }
+        awaitUntil { notifications.allNotifications.none { it.channelId == "sub_reminders" } }
+        assertTrue(notifications.allNotifications.none { it.channelId == "sub_reminders" })
     }
 }

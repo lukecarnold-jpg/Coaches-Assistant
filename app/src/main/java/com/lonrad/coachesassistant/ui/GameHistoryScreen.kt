@@ -25,6 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import com.lonrad.coachesassistant.R
 import com.lonrad.coachesassistant.data.GameEntity
 import com.lonrad.coachesassistant.data.displayLabel
+import com.lonrad.coachesassistant.data.formatDuration
 import com.lonrad.coachesassistant.data.formatOvers
 import com.lonrad.coachesassistant.data.usesScorecards
 import java.util.Locale

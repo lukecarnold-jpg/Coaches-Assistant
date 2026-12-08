@@ -16,6 +16,7 @@ import com.lonrad.coachesassistant.data.GameRepository
 import com.lonrad.coachesassistant.data.Sport
 import com.lonrad.coachesassistant.data.currentGameTimeMillis
 import com.lonrad.coachesassistant.data.displayLabel
+import com.lonrad.coachesassistant.data.formatDuration
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -38,6 +39,7 @@ object SubReminders {
     private const val PREFS_NAME = "display_prefs"
     private const val KEY_SUGGEST = "suggest_substitutions"
     private const val KEY_NOTIFY = "notify_substitutions"
+    private const val KEY_ALERT_GAME = "sub_alert_game_id"
     private const val CHANNEL_ID = "sub_reminders"
     private const val NOTIFICATION_ID = 900
     internal const val EXTRA_GAME_ID = "game_id"
@@ -100,6 +102,7 @@ object SubReminders {
 
             suggestion.key != lastNotified -> {
                 notify(context, gameId, suggestion)
+                WatchSubAlerts.publish(context, gameId, suggestion)
                 suggestion.key
             }
 
@@ -147,10 +150,36 @@ object SubReminders {
             .build()
         @Suppress("MissingPermission") // the caller checked GameClockNotification.canPost()
         NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit { putLong(KEY_ALERT_GAME, gameId) }
+    }
+
+    /**
+     * Makes the swap a sub alert suggested, whether from the phone or a watch, then clears the
+     * alert. Returns whether it was made: it isn't when the lineup changed since the alert (the
+     * coach already subbed, or ended the game), which also means the alert was out of date.
+     */
+    suspend fun makeSwap(context: Context, gameId: Long, playerOn: Long, playerOff: Long): Boolean {
+        val made = GameRepository(AppDatabase.getInstance(context)).substitute(gameId, playerOn, playerOff) != null
+        cancel(context)
+        return made
     }
 
     fun cancel(context: Context) {
         NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID)
+        WatchSubAlerts.clear(context)
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit { remove(KEY_ALERT_GAME) }
+    }
+
+    /**
+     * Clears the alert once its game has ended or is gone (deleted, or replaced by a restore). A
+     * stopped clock keeps it, since dead balls are when subs happen, but the watch's copy is a
+     * data item that lasts until deleted, so it would otherwise show an old game's alert. The
+     * game is saved, so this works even if Android stopped the app after the alert.
+     */
+    fun cancelUnlessPlaying(context: Context, unfinishedGameIds: Collection<Long>) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        if (!prefs.contains(KEY_ALERT_GAME)) return
+        if (prefs.getLong(KEY_ALERT_GAME, -1L) !in unfinishedGameIds) cancel(context)
     }
 
     private fun ensureChannel(context: Context) {
@@ -178,8 +207,7 @@ class SubNowReceiver : BroadcastReceiver() {
         val pending = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                GameRepository(AppDatabase.getInstance(appContext)).substitute(gameId, playerOn, playerOff)
-                SubReminders.cancel(appContext)
+                SubReminders.makeSwap(appContext, gameId, playerOn, playerOff)
             } finally {
                 pending.finish()
             }
