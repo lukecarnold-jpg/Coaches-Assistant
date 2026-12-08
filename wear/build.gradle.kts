@@ -4,24 +4,17 @@ plugins {
 }
 
 // The watch companion to the phone app. It has the phone's application ID, which is how Play
-// ties the two together in one listing. Its version numbers follow the phone's (see
-// app/build.gradle.kts), so the two stay in step.
-fun gitOutput(vararg args: String): String? = runCatching {
-    providers.exec { commandLine("git", *args) }.standardOutput.asText.get().trim()
-}.getOrNull()
+// ties the two together in one listing, and it's signed with the same key, which the Wear Data
+// Layer requires before the two can talk. Version numbers and signing come from the root
+// build.gradle.kts, shared with app/.
+@Suppress("UNCHECKED_CAST")
+val releaseSigning = rootProject.extra["releaseSigning"] as Map<String, String>?
 
-val appVersionCode: Int = providers.gradleProperty("versionCode").orNull?.toInt()
-    ?: gitOutput("rev-list", "--count", "HEAD")?.toIntOrNull()
-    ?: 1
-
-val appVersionName: String = providers.gradleProperty("versionName").orNull
-    ?: gitOutput("describe", "--tags", "--match", "v[0-9]*", "--long")
-        ?.let { Regex("""^v(.+)-(\d+)-g[0-9a-f]+$""").find(it) }
-        ?.let { match ->
-            val (release, commitsSince) = match.destructured
-            if (commitsSince == "0") release else "$release-dev.$commitsSince"
-        }
-    ?: "1.0"
+/**
+ * Play needs every upload in a listing to have its own versionCode, so the watch's is the phone's
+ * plus this offset: the two builds of a commit never collide, and the watch's still grows with it.
+ */
+val watchVersionCodeOffset = 1_000_000_000
 
 android {
     namespace = "com.lonrad.coachesassistant.wear"
@@ -31,12 +24,24 @@ android {
         applicationId = "com.lonrad.coachesassistant"
         minSdk = 30
         targetSdk = 37
-        versionCode = appVersionCode
-        versionName = appVersionName
+        versionCode = watchVersionCodeOffset + rootProject.extra["appVersionCode"] as Int
+        versionName = rootProject.extra["appVersionName"] as String
+    }
+
+    signingConfigs {
+        releaseSigning?.let { values ->
+            create("release") {
+                storeFile = rootProject.file(values.getValue("RELEASE_STORE_FILE"))
+                storePassword = values.getValue("RELEASE_STORE_PASSWORD")
+                keyAlias = values.getValue("RELEASE_KEY_ALIAS")
+                keyPassword = values.getValue("RELEASE_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))

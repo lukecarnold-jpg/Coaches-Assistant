@@ -176,7 +176,7 @@ $BT/apksigner sign --ks ~/.android/debug.keystore --ks-pass pass:android --ks-ke
 adb install -r release.apk
 ```
 
-`versionCode` is the number of commits in the checked-out history (`git rev-list --count HEAD`), so it goes up with every commit on `master`, whose history is linear because PRs are rebase-merged. Build from a full clone: a shallow clone gets a too-low code (with a warning), and a copy with no `.git` falls back to `1`. To set it explicitly, pass `-PversionCode=N`, e.g. `./gradlew assembleRelease -PversionCode=150`. `versionName` comes from the latest `vX.Y.Z` git tag (see Publishing → Releasing).
+`versionCode` is the number of commits in the checked-out history (`git rev-list --count HEAD`), so it goes up with every commit on `master`, whose history is linear because PRs are rebase-merged. Build from a full clone: a shallow clone gets a too-low code (with a warning), and a copy with no `.git` falls back to `1`. To set it explicitly, pass `-PversionCode=N`, e.g. `./gradlew assembleRelease -PversionCode=150`. `versionName` comes from the latest `vX.Y.Z` git tag (see Publishing → Releasing). The watch app (`wear/`) uses the same numbers, except that its `versionCode` is the phone's plus 1,000,000,000, since Play needs each upload in a listing to have its own. Both are signed with the same release key, which the Wear Data Layer needs before they can talk. These are set once, in the root `build.gradle.kts`.
 
 ## Publishing
 

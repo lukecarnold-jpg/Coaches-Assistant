@@ -62,9 +62,11 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: r8-mapping
-          path: app/build/outputs/mapping/release/mapping.txt
+          path: |
+            app/build/outputs/mapping/release/mapping.txt
+            wear/build/outputs/mapping/release/mapping.txt
 
-      # A signed bundle for Google Play, on pushes to master once the signing secrets are set
+      # Signed bundles for Google Play (the phone app's and the watch app's), on pushes to master once the signing secrets are set
       # (repo Settings -> Secrets and variables -> Actions): RELEASE_KEYSTORE_BASE64 (the upload
       # keystore, base64-encoded), RELEASE_STORE_PASSWORD, RELEASE_KEY_ALIAS, RELEASE_KEY_PASSWORD.
       # See README, "Publishing".
@@ -85,7 +87,9 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-bundle
-          path: app/build/outputs/bundle/release/*.aab
+          path: |
+            app/build/outputs/bundle/release/*.aab
+            wear/build/outputs/bundle/release/*.aab
 
       - name: Upload test and lint reports
         if: always()

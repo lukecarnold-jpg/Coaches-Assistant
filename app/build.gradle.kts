@@ -12,60 +12,12 @@ if (localPropertiesFile.exists()) {
     localProperties.load(localPropertiesFile.inputStream())
 }
 
-/**
- * versionCode must increase with every release (Google Play rejects an upload that doesn't), so
- * it's the number of commits in the current history, which only grows because master is linear
- * (PRs are rebase-merged). Pass -PversionCode=N to set it explicitly. It needs the full history:
- * in a shallow clone the count is too low, so that's warned about (CI checks out full history).
- */
-fun gitOutput(vararg args: String): String? = runCatching {
-    providers.exec { commandLine("git", *args) }.standardOutput.asText.get().trim()
-}.getOrNull()
+// Version numbers and release signing are shared with the watch app; see the root build.gradle.kts.
+val appVersionCode = rootProject.extra["appVersionCode"] as Int
+val appVersionName = rootProject.extra["appVersionName"] as String
 
-val appVersionCode: Int = providers.gradleProperty("versionCode").orNull?.toInt()
-    ?: run {
-        if (gitOutput("rev-parse", "--is-shallow-repository") == "true") {
-            logger.warn("Shallow git clone: versionCode is derived from the commit count and will be too low.")
-        }
-        gitOutput("rev-list", "--count", "HEAD")?.toIntOrNull()
-            ?: 1.also { logger.warn("Couldn't count git commits; using versionCode 1. Pass -PversionCode=N.") }
-    }
-
-/**
- * versionName comes from the latest release tag (vX.Y.Z, e.g. "v1.2.0" -> "1.2.0"). A build of a
- * later commit gets how far past it it is ("1.2.0-dev.5"), so it can't be mistaken for the release.
- * Pass -PversionName=... to set it explicitly; with no release tag yet it's "1.0".
- */
-val appVersionName: String = providers.gradleProperty("versionName").orNull
-    ?: gitOutput("describe", "--tags", "--match", "v[0-9]*", "--long")
-        ?.let { Regex("""^v(.+)-(\d+)-g[0-9a-f]+$""").find(it) }
-        ?.let { match ->
-            val (release, commitsSince) = match.destructured
-            if (commitsSince == "0") release else "$release-dev.$commitsSince"
-        }
-    ?: "1.0"
-
-/**
- * Release signing, for uploading to Google Play. The keystore and its passwords are never
- * committed: each value is read from a Gradle property (e.g. in ~/.gradle/gradle.properties), an
- * environment variable (as CI sets from its secrets), or the gitignored local.properties. With none
- * set, release builds stay unsigned, as before; with only some set, the build fails rather than
- * silently producing an unsigned release. See README, "Publishing".
- */
-fun releaseSigningValue(name: String): String? =
-    providers.gradleProperty(name).orNull
-        ?: providers.environmentVariable(name).orNull
-        ?: localProperties.getProperty(name)
-
-val releaseSigningNames = listOf("RELEASE_STORE_FILE", "RELEASE_STORE_PASSWORD", "RELEASE_KEY_ALIAS", "RELEASE_KEY_PASSWORD")
-val releaseSigning: Map<String, String>? = releaseSigningNames.associateWith { releaseSigningValue(it) }.let { values ->
-    val missing = values.filterValues { it.isNullOrBlank() }.keys
-    when {
-        missing.size == values.size -> null
-        missing.isNotEmpty() -> throw GradleException("Release signing is partly configured; also set: ${missing.joinToString()}")
-        else -> values.mapValues { it.value!! }
-    }
-}
+@Suppress("UNCHECKED_CAST")
+val releaseSigning = rootProject.extra["releaseSigning"] as Map<String, String>?
 
 /**
  * The app used to be installed as com.example.basketballrotation. Android can't update that install
