@@ -5,6 +5,8 @@
 
     <!-- Substitution alerts show as a notification on the watch (Android 13 and later asks first). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Buzzes with the phone's answer to Sub now: once if the swap was made, twice if not. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
 
     <application
         android:allowBackup="false"
@@ -33,7 +35,8 @@
             </intent-filter>
         </activity>
 
-        <!-- The phone publishes each substitution alert as a data item; see app ui/WatchSubAlerts.kt. -->
+        <!-- The phone publishes each substitution alert as a data item (see app ui/WatchSubAlerts.kt),
+             and answers each Sub now with a message. -->
         <service
             android:name=".SubAlertListenerService"
             android:exported="true">
@@ -43,6 +46,13 @@
                     android:scheme="wear"
                     android:host="*"
                     android:pathPrefix="/sub_alert" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
+                <data
+                    android:scheme="wear"
+                    android:host="*"
+                    android:pathPrefix="/sub_now_result" />
             </intent-filter>
         </service>
 

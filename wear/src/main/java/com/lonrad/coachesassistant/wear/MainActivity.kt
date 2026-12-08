@@ -31,6 +31,13 @@ class MainActivity : ComponentActivity() {
                     askForNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
                 }
             }
+            val status by SubNowState.status.collectAsState()
+            // Says the phone didn't answer if no answer comes in time.
+            LaunchedEffect(status) {
+                val waiting = status as? SubNowStatus.Sending ?: return@LaunchedEffect
+                delay(SubNowState.ANSWER_TIMEOUT_MILLIS)
+                SubNowState.timedOut(waiting.request)
+            }
             val published by SubAlertState.alert.collectAsState()
             // Hides the alert when it reaches its age limit, if the phone hasn't deleted it by then.
             val alert by produceState<WatchSubAlert?>(null, published) {
@@ -39,7 +46,21 @@ class MainActivity : ComponentActivity() {
                 delay(showing.expiresAtMillis - System.currentTimeMillis())
                 value = null
             }
-            SubAlertScreen(alert = alert, onSubNow = { request, onDone -> SubNow.send(this, request, onDone) })
+            SubAlertScreen(alert = alert, status = status, onSubNow = { request ->
+                SubNowState.sending(request)
+                SubNow.send(this, request) { reached -> SubNowState.sent(request, reached) }
+            })
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        SubNowState.screenShowing = true
+        SubAlertNotifier.cancelNotMade(this) // the screen says it
+    }
+
+    override fun onPause() {
+        SubNowState.screenShowing = false
+        super.onPause()
     }
 }

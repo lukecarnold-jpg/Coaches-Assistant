@@ -13,6 +13,9 @@ object WatchPaths {
 
     /** A message holding a [SubNowRequest], sent when the coach taps Sub now on the watch. */
     const val SUB_NOW = "/sub_now"
+
+    /** A message holding a [SubNowResult], the phone's answer to a [SUB_NOW]. */
+    const val SUB_NOW_RESULT = "/sub_now_result"
 }
 
 /**
@@ -80,6 +83,27 @@ data class SubNowRequest(val gameId: Long, val playerOnId: Long, val playerOffId
             if (bytes.size != BYTES) return null
             val buffer = ByteBuffer.wrap(bytes)
             return SubNowRequest(gameId = buffer.long, playerOnId = buffer.long, playerOffId = buffer.long)
+        }
+    }
+}
+
+/**
+ * The phone's answer to a [SubNowRequest]: whether it [made] the swap. It isn't made when the
+ * lineup changed after the alert was sent (the coach subbed on the phone, or ended the game).
+ */
+data class SubNowResult(val request: SubNowRequest, val made: Boolean) {
+    fun encode(): ByteArray = request.encode() + byteArrayOf(if (made) 1 else 0)
+
+    companion object {
+        /** The result in [bytes], or null if they aren't one. */
+        fun decode(bytes: ByteArray): SubNowResult? {
+            if (bytes.isEmpty()) return null
+            val request = SubNowRequest.decode(bytes.copyOf(bytes.size - 1)) ?: return null
+            return when (bytes.last()) {
+                1.toByte() -> SubNowResult(request, made = true)
+                0.toByte() -> SubNowResult(request, made = false)
+                else -> null
+            }
         }
     }
 }

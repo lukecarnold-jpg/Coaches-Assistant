@@ -5,6 +5,10 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.os.Build
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.lonrad.coachesassistant.data.SubNowRequest
@@ -14,6 +18,7 @@ import com.lonrad.coachesassistant.data.WatchSubAlert
 object SubAlertNotifier {
     private const val CHANNEL_ID = "sub_alerts"
     private const val NOTIFICATION_ID = 1
+    private const val NOT_MADE_NOTIFICATION_ID = 2
     private const val EXTRA_GAME_ID = "game_id"
     private const val EXTRA_PLAYER_ON = "player_on"
     private const val EXTRA_PLAYER_OFF = "player_off"
@@ -57,6 +62,43 @@ object SubAlertNotifier {
 
     fun cancel(context: Context) {
         NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID)
+    }
+
+    /**
+     * Says a Sub now wasn't made, for when the screen isn't showing to say it. It has its own ID,
+     * since the phone also deletes the alert, which cancels the alert's notification.
+     */
+    fun showNotMade(context: Context) {
+        if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
+        ensureChannel(context)
+        val text = context.getString(R.string.sub_not_made)
+        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_game_clock)
+            .setContentTitle(context.getString(R.string.sub_not_made_title))
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setCategory(NotificationCompat.CATEGORY_STATUS)
+            .setAutoCancel(true)
+            .setSilent(true) // buzz() has already signalled it
+            .build()
+        @Suppress("MissingPermission") // checked above: notifications are enabled
+        NotificationManagerCompat.from(context).notify(NOT_MADE_NOTIFICATION_ID, notification)
+    }
+
+    fun cancelNotMade(context: Context) {
+        NotificationManagerCompat.from(context).cancel(NOT_MADE_NOTIFICATION_ID)
+    }
+
+    /** The phone's answer to a Sub now, felt on the wrist: one tap if made, two if not. */
+    fun buzz(context: Context, made: Boolean) {
+        val effect = if (made) VibrationEffect.EFFECT_CLICK else VibrationEffect.EFFECT_DOUBLE_CLICK
+        val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            context.getSystemService(VibratorManager::class.java).defaultVibrator
+        } else {
+            @Suppress("DEPRECATION") // VibratorManager replaces it from Android 12
+            context.getSystemService(Vibrator::class.java)
+        }
+        vibrator.vibrate(VibrationEffect.createPredefined(effect))
     }
 
     /** The request in a Sub now action's intent, or null if it doesn't carry one. */

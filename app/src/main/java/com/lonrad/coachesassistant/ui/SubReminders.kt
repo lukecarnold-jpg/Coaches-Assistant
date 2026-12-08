@@ -152,10 +152,15 @@ object SubReminders {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit { putLong(KEY_ALERT_GAME, gameId) }
     }
 
-    /** Makes the swap a sub alert suggested, whether from the phone or a watch, then clears the alert. */
-    suspend fun makeSwap(context: Context, gameId: Long, playerOn: Long, playerOff: Long) {
-        GameRepository(AppDatabase.getInstance(context)).substitute(gameId, playerOn, playerOff)
+    /**
+     * Makes the swap a sub alert suggested, whether from the phone or a watch, then clears the
+     * alert. Returns whether it was made: it isn't when the lineup changed since the alert (the
+     * coach already subbed, or ended the game), which also means the alert was out of date.
+     */
+    suspend fun makeSwap(context: Context, gameId: Long, playerOn: Long, playerOff: Long): Boolean {
+        val made = GameRepository(AppDatabase.getInstance(context)).substitute(gameId, playerOn, playerOff) != null
         cancel(context)
+        return made
     }
 
     fun cancel(context: Context) {

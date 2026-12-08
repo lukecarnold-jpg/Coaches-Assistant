@@ -71,4 +71,6 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.wear.compose.material3)
     implementation(libs.wear.compose.foundation)
+
+    testImplementation(libs.junit)
 }

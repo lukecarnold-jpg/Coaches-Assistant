@@ -5,13 +5,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -23,10 +18,12 @@ import androidx.wear.compose.material3.Text
 import com.lonrad.coachesassistant.data.SubNowRequest
 import com.lonrad.coachesassistant.data.WatchSubAlert
 
-/** The watch's one screen: the substitution the phone suggests, or that none is due. */
+/**
+ * The watch's one screen: the substitution the phone suggests, or that none is due, and how the
+ * last Sub now went (see SubNowStatus).
+ */
 @Composable
-fun SubAlertScreen(alert: WatchSubAlert?, onSubNow: (SubNowRequest, (Boolean) -> Unit) -> Unit) {
-    var notReachable by remember { mutableStateOf(false) }
+fun SubAlertScreen(alert: WatchSubAlert?, status: SubNowStatus, onSubNow: (SubNowRequest) -> Unit) {
     AppScaffold {
         ScreenScaffold { contentPadding ->
             Column(
@@ -38,7 +35,9 @@ fun SubAlertScreen(alert: WatchSubAlert?, onSubNow: (SubNowRequest, (Boolean) ->
                 verticalArrangement = Arrangement.Center,
             ) {
                 if (alert == null) {
-                    Text(text = stringResource(R.string.no_sub_due), textAlign = TextAlign.Center)
+                    // A made sub clears the alert, so its outcome takes the alert's place.
+                    val outcome = statusMessage(status)
+                    Text(text = outcome ?: stringResource(R.string.no_sub_due), textAlign = TextAlign.Center)
                 } else {
                     Text(
                         text = stringResource(R.string.sub_title),
@@ -61,20 +60,28 @@ fun SubAlertScreen(alert: WatchSubAlert?, onSubNow: (SubNowRequest, (Boolean) ->
                         ),
                         textAlign = TextAlign.Center,
                     )
-                    Button(onClick = {
-                        onSubNow(SubNowRequest(alert.gameId, alert.playerOnId, alert.playerOffId)) { sent ->
-                            notReachable = !sent
-                        }
-                    }) {
-                        Text(text = stringResource(R.string.sub_now))
+                    val sending = status is SubNowStatus.Sending
+                    Button(
+                        onClick = { onSubNow(SubNowRequest(alert.gameId, alert.playerOnId, alert.playerOffId)) },
+                        enabled = !sending,
+                    ) {
+                        Text(text = stringResource(if (sending) R.string.sub_sending else R.string.sub_now))
                     }
-                    if (notReachable) {
-                        Text(text = stringResource(R.string.phone_not_reachable), textAlign = TextAlign.Center)
-                    }
+                    statusMessage(status)?.let { Text(text = it, textAlign = TextAlign.Center) }
                 }
             }
         }
     }
+}
+
+/** What to say about the last Sub now, or null when there's nothing to say. */
+@Composable
+private fun statusMessage(status: SubNowStatus): String? = when (status) {
+    SubNowStatus.Idle, is SubNowStatus.Sending -> null
+    SubNowStatus.NotReachable -> stringResource(R.string.phone_not_reachable)
+    is SubNowStatus.NoAnswer -> stringResource(R.string.phone_no_answer)
+    SubNowStatus.Made -> stringResource(R.string.sub_made)
+    SubNowStatus.NotMade -> stringResource(R.string.sub_not_made)
 }
 
 /** Minutes and seconds, as the phone shows playing time (00:00). */

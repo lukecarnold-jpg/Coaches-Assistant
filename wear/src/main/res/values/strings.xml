@@ -7,6 +7,11 @@
     <string name="sub_now">Sub now</string>
     <string name="no_sub_due">No sub due</string>
     <string name="phone_not_reachable">Can\'t reach your phone</string>
+    <string name="sub_sending">Sending…</string>
+    <string name="sub_made">Sub made</string>
+    <string name="sub_not_made_title">Sub not made</string>
+    <string name="sub_not_made">Couldn\'t sub: the lineup changed on your phone</string>
+    <string name="phone_no_answer">Your phone didn\'t answer</string>
     <string name="sub_alerts_channel">Substitutions</string>
     <string name="sub_alerts_channel_description">Substitution alerts from your phone</string>
 </resources>

@@ -31,12 +31,17 @@ object SubNow {
     }
 }
 
-/** The notification's Sub now action; sends the request, then clears the notification. */
+/**
+ * The notification's Sub now action; sends the request, then clears the notification. The phone's
+ * answer comes to SubAlertListenerService.
+ */
 class SubNowReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val request = SubAlertNotifier.requestFrom(intent) ?: return
         val pending = goAsync()
+        SubNowState.sending(request)
         SubNow.send(context, request) { sent ->
+            SubNowState.sent(request, sent)
             if (sent) SubAlertNotifier.cancel(context)
             pending.finish()
         }
