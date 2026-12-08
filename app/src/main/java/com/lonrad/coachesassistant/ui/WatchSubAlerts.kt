@@ -25,6 +25,7 @@ object WatchSubAlerts {
             dataMap.putString(WatchKeys.PLAYER_ON_NAME, suggestion.playerOn.player.displayLabel())
             dataMap.putLong(WatchKeys.OFF_AHEAD_MILLIS, suggestion.offAheadMillis)
             dataMap.putLong(WatchKeys.ON_BEHIND_MILLIS, suggestion.onBehindMillis)
+            dataMap.putLong(WatchKeys.PUBLISHED_AT, System.currentTimeMillis())
             asPutDataRequest().setUrgent()
         }
         Wearable.getDataClient(context).putDataItem(request)

@@ -47,6 +47,8 @@ object SubAlertNotifier {
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
+            // Goes away with the alert's age limit, in case the phone can't delete it.
+            .setTimeoutAfter((alert.expiresAtMillis - System.currentTimeMillis()).coerceAtLeast(1L))
             .addAction(0, context.getString(R.string.sub_now), subNow)
             .build()
         @Suppress("MissingPermission") // checked above: notifications are enabled

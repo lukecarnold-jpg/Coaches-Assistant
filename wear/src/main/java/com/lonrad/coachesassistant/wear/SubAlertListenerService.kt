@@ -16,7 +16,9 @@ class SubAlertListenerService : WearableListenerService() {
             if (event.dataItem.uri.path != WatchPaths.SUB_ALERT) continue
             when (event.type) {
                 DataEvent.TYPE_CHANGED -> {
-                    val alert = DataMapItem.fromDataItem(event.dataItem).dataMap.toWatchSubAlert() ?: continue
+                    val alert = DataMapItem.fromDataItem(event.dataItem).dataMap.toWatchSubAlert()
+                        ?.takeUnless { it.isExpired(System.currentTimeMillis()) }
+                        ?: continue
                     SubAlertState.set(alert)
                     SubAlertNotifier.show(this, alert)
                 }

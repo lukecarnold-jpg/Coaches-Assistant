@@ -18,8 +18,9 @@ object SubAlertState {
     private val _alert = MutableStateFlow<WatchSubAlert?>(null)
     val alert: StateFlow<WatchSubAlert?> = _alert.asStateFlow()
 
+    /** Sets the alert the phone published; one past its age limit counts as none. */
     fun set(alert: WatchSubAlert?) {
-        _alert.value = alert
+        _alert.value = alert?.takeUnless { it.isExpired(System.currentTimeMillis()) }
     }
 
     /**
@@ -49,6 +50,7 @@ fun DataMap.toWatchSubAlert(): WatchSubAlert? {
         WatchKeys.PLAYER_ON_NAME,
         WatchKeys.OFF_AHEAD_MILLIS,
         WatchKeys.ON_BEHIND_MILLIS,
+        WatchKeys.PUBLISHED_AT,
     )
     if (keys.any { !containsKey(it) }) return null
     return WatchSubAlert(
@@ -59,5 +61,6 @@ fun DataMap.toWatchSubAlert(): WatchSubAlert? {
         playerOnName = getString(WatchKeys.PLAYER_ON_NAME).orEmpty(),
         offAheadMillis = getLong(WatchKeys.OFF_AHEAD_MILLIS),
         onBehindMillis = getLong(WatchKeys.ON_BEHIND_MILLIS),
+        publishedAtMillis = getLong(WatchKeys.PUBLISHED_AT),
     )
 }

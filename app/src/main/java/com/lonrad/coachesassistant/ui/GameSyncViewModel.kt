@@ -26,11 +26,14 @@ class GameSyncViewModel(
             repository.games.collect { allGames ->
                 // Game Day mode lasts until its game ends. End Game turns it off directly; this also
                 // covers the game being deleted, cleared, or replaced by a restore, in any sport.
-                gameDayMode.stopUnlessPlaying(allGames.filter { !it.isFinished }.map { it.id })
+                val unfinishedIds = allGames.filter { !it.isFinished }.map { it.id }
+                gameDayMode.stopUnlessPlaying(unfinishedIds)
                 // Every sport's running clocks, so the notification follows whichever is running.
                 GameClockNotification.sync(getApplication(), allGames)
                 // Substitution reminders, which keep running with the app in the background.
                 SubReminderService.startIfNeeded(getApplication(), allGames)
+                // A sub alert (on the phone and a paired watch) ends with its game.
+                SubReminders.cancelUnlessPlaying(getApplication(), unfinishedIds)
             }
         }
     }

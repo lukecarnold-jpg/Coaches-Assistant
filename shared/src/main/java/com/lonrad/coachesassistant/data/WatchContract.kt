@@ -24,9 +24,13 @@ object WatchKeys {
     const val PLAYER_ON_NAME = "playerOnName"
     const val OFF_AHEAD_MILLIS = "offAheadMillis"
     const val ON_BEHIND_MILLIS = "onBehindMillis"
+    const val PUBLISHED_AT = "publishedAt"
 }
 
-/** A substitution due now, as the watch shows it. Names are as the phone displays them. */
+/**
+ * A substitution due now, as the watch shows it. Names are as the phone displays them, and
+ * [publishedAtMillis] is wall-clock time on the phone.
+ */
 data class WatchSubAlert(
     val gameId: Long,
     val playerOffId: Long,
@@ -35,7 +39,21 @@ data class WatchSubAlert(
     val playerOnName: String,
     val offAheadMillis: Long,
     val onBehindMillis: Long,
-)
+    val publishedAtMillis: Long,
+) {
+    val expiresAtMillis: Long get() = publishedAtMillis + MAX_AGE_MILLIS
+
+    fun isExpired(nowMillis: Long): Boolean = nowMillis >= expiresAtMillis
+
+    companion object {
+        /**
+         * How long the watch shows an alert. The phone deletes it when the suggestion goes away or
+         * its game ends; this is a backstop for when it can't (Android stopped the app, or the
+         * watch was out of range), long enough to outlast a halftime break.
+         */
+        const val MAX_AGE_MILLIS = 30 * 60 * 1000L
+    }
+}
 
 /** The swap the watch asks the phone to make, as the message's bytes. */
 data class SubNowRequest(val gameId: Long, val playerOnId: Long, val playerOffId: Long) {

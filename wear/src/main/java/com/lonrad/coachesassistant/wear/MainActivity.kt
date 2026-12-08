@@ -11,7 +11,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.core.content.ContextCompat
+import com.lonrad.coachesassistant.data.WatchSubAlert
+import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -28,7 +31,14 @@ class MainActivity : ComponentActivity() {
                     askForNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
                 }
             }
-            val alert by SubAlertState.alert.collectAsState()
+            val published by SubAlertState.alert.collectAsState()
+            // Hides the alert when it reaches its age limit, if the phone hasn't deleted it by then.
+            val alert by produceState<WatchSubAlert?>(null, published) {
+                value = published?.takeUnless { it.isExpired(System.currentTimeMillis()) }
+                val showing = value ?: return@produceState
+                delay(showing.expiresAtMillis - System.currentTimeMillis())
+                value = null
+            }
             SubAlertScreen(alert = alert, onSubNow = { request, onDone -> SubNow.send(this, request, onDone) })
         }
     }

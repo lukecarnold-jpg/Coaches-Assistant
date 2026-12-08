@@ -19,6 +19,11 @@
             android:name="com.google.android.wearable.standalone"
             android:value="false" />
 
+        <!-- The watch shows its own sub alerts, so it doesn't also get the phone's notifications. -->
+        <meta-data
+            android:name="com.google.android.wearable.notificationBridgeMode"
+            android:value="NO_BRIDGING" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true">
