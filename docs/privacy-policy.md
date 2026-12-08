@@ -8,7 +8,8 @@ Coaches Assistant is an app for sports coaches to manage team rosters, track gam
 
 - Your rosters, games, and notes stay on your device.
 - The app has no accounts, no advertising, no analytics, and no crash reporting.
-- The only information sent over the internet is when you generate training drills: the sport and age group you pick (and the app's language, if it isn't English) go to the AI provider you chose, using your own API key.
+- If you use the Coaches Assistant watch app, substitution alerts (two players' names, and how far each is from an even share of playing time) go from your phone to your paired watch.
+- The only information the app itself sends over the internet is when you generate training drills: the sport and age group you pick (and the app's language, if it isn't English) go to the AI provider you chose, using your own API key.
 - If you report a drill, your email app opens with a report for you to send us. Nothing is sent unless you send it.
 
 ## Information stored on your device
@@ -41,6 +42,12 @@ If a generated drill is offensive, unsafe, or wrong, you can tap **Report** on i
 
 It doesn't include your API key, player names, game data, or the address of a server you configured. Nothing is sent unless you send that email yourself, and we receive whatever your email app sends with it, such as your email address. We use reports only to look into the problem and improve the drills, and we don't share them.
 
+## Watch app
+
+If you install the Coaches Assistant app on a Wear OS watch and turn on "Notify me when it's time to sub", each substitution alert is sent from your phone to your paired watch, so you can see it and make the swap from your wrist. An alert contains the names (as the app shows them, with jersey numbers) of the player to take off and the player to put on, how far each is from an even share of playing time, and an ID for the game.
+
+Google Play services carries the alert between your phone and watch: directly when they're connected over Bluetooth or Wi-Fi, or through Google's servers when they aren't. Google's privacy policy governs that transfer. The alert is removed when it no longer applies or the game ends, and the watch hides it after 30 minutes in any case; the watch app keeps no other data. It isn't sent to us.
+
 ## Backups and exports
 
 - **Android backup:** if you have Android's backup turned on, your rosters and games may be included in your device's backup (for example, to your Google account) and restored to a new device, like other apps' data, along with your sport and display settings. API keys and AI provider settings are not included.
@@ -50,12 +57,13 @@ It doesn't include your API key, player names, game data, or the address of a se
 
 - **Internet:** to reach the AI provider when you generate drills.
 - **Local network access (Android 17 and later):** only requested if you set up an AI server on your local network, so the app can reach it.
-- **Notifications (Android 13 and later):** only requested if you turn on the game clock notification, to show the running clock.
+- **Notifications (Android 13 and later):** only requested if you turn on the game clock notification or substitution notifications. The watch app asks when it's first opened, to show substitution alerts.
+- **Vibration (watch app):** to buzz when a substitution you made from the watch was made, or wasn't.
 - **Do Not Disturb access:** only requested if you use Game Day mode, so the app can silence notifications during a game. The app turns on its own "Game day" mode and never reads your notifications.
 
 ## Children
 
-The app is intended for coaches. Coaches may enter the names of players, who may be children; that information stays on the coach's device as described above and is never transmitted by the app.
+The app is intended for coaches. Coaches may enter the names of players, who may be children; that information stays on the coach's device as described above, except that a substitution alert sends two players' names to the coach's own paired watch if the coach uses the watch app (see "Watch app"). It is never sent to us or anyone else.
 
 ## Deleting your data
 

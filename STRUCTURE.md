@@ -1,10 +1,11 @@
 # Project Structure
 
 Coaches Assistant is an Android application (`:app`) built with Kotlin,
-Jetpack Compose, Room, and optional AI-generated training drills. A second
-module, `:baselineprofile`, generates its baseline profile. The
-application supports 17 sports while sharing the same roster, game, event,
-export, and persistence infrastructure.
+Jetpack Compose, Room, and optional AI-generated training drills. Its data
+layer is in a library module, `:shared`; `:wear` is a Wear OS companion app
+that shows the phone's substitution alerts; and `:baselineprofile` generates
+the phone app's baseline profile. The application supports 17 sports while
+sharing the same roster, game, event, export, and persistence infrastructure.
 
 ## Top-level layout
 
@@ -23,6 +24,14 @@ export, and persistence infrastructure.
 │       ├── release/generated/baselineProfiles/  # Generated baseline profile (see README)
 │       ├── test/                      # Unit and UI tests (JVM, Robolectric)
 │       └── androidTest/               # On-device smoke test (emulator only)
+├── shared/                            # Data layer library (Room, repositories, backup, CSV), used by app and wear
+│   └── src/
+│       ├── main/                      # data/ package and its string resources
+│       └── test/                      # Data-layer tests (JVM, Robolectric)
+├── wear/                              # Wear OS companion app: substitution alerts only (see "Watch app")
+│   └── src/
+│       ├── main/                      # The alert screen, its notification, and the Data Layer listener
+│       └── test/                      # Unit tests (JVM)
 ├── baselineprofile/                   # Generates the baseline profile; startup benchmark
 ├── docs/
 │   └── privacy-policy.md              # Privacy policy draft for the Play listing
@@ -41,7 +50,7 @@ export, and persistence infrastructure.
 └── STRUCTURE.md                       # This guide
 ```
 
-Generated build output is written to `build/` and `app/build/`. Local
+Generated build output is written to `build/` and each module's `build/`. Local
 configuration such as `local.properties` is not committed.
 
 ## Application source
@@ -84,6 +93,8 @@ presentation helpers:
 - `PlayingTime.kt` - equal-share playing-time targets, pace labels, the bench substitution order, and substitution suggestions.
 - `SubReminders.kt` - the substitution suggestion settings, the check for a suggestion, its notification and "Later" snooze, and the Sub now receiver.
 - `SubReminderService.kt` - the foreground service that keeps checking for substitution reminders while a clock runs, even with the app in the background.
+- `WatchSubAlerts.kt` - sends each substitution alert to a paired watch as a Wear Data Layer data item, and deletes it when the alert goes away.
+- `WatchSubNowService.kt` - receives a watch's Sub now, makes the swap, and answers the watch with whether it was made.
 - `Fielding.kt` - how many players a starting lineup can have given who's here (full side, short-handed down to the sport's minimum, or too few), and the per-sport minimum setting.
 - `GameHistoryScreen.kt` - finished-game history, viewing, exporting, and deletion, with the season summary on top.
 - `SeasonStats.kt` - season totals (team record and per-player totals) across a sport's finished games.
@@ -114,7 +125,9 @@ presentation helpers:
 
 ### `data/` - domain and persistence
 
-The data package defines the multi-sport domain model and local Room database:
+The data package lives in the `:shared` module
+(`shared/src/main/java/com/lonrad/coachesassistant/data/`), so the watch app
+can use it too. It defines the multi-sport domain model and local Room database:
 
 - `Sport.kt` - supported sport enum and sport metadata.
 - `Entities.kt` - Room entities for players, games, game events, and each game's lineup (`game_players`: who's on court or absent).
@@ -126,10 +139,25 @@ The data package defines the multi-sport domain model and local Room database:
 - `GameCsvIo.kt` - roster CSV import and export, game CSV export, and the coaching notes TXT export.
 - `MvpVotes.kt` - serialization and parsing for MVP vote data.
 - `UserFacingException.kt` - failures that carry a message (a string resource) for the user.
+- `WatchContract.kt` - what the phone and watch send each other: the alert's Data Layer path and keys, the Sub now request and its result, and the capability the phone app declares (in `app/src/main/res/values/wear.xml`).
 
 The database is local-first and is stored in a Room database named
 `basketball_rotation.db`. Room schema snapshots are kept in
 `app/schemas/com.lonrad.coachesassistant.data.AppDatabase/`.
+
+### Watch app (`wear/`)
+
+Code lives under `wear/src/main/java/com/lonrad/coachesassistant/wear/`. The
+watch has no database: the phone works out each suggestion and the watch only
+shows it and sends Sub now back.
+
+- `MainActivity.kt` - the one screen, which asks for the notifications permission and waits for the phone's answer to a Sub now.
+- `SubAlertScreen.kt` - the alert as a scrolling list with Sub now as the edge button, or "No sub due", with previews on small and large watches.
+- `SubAlertListenerService.kt` - receives alerts from the phone (showing or clearing them) and the phone's answers to Sub now.
+- `SubAlertState.kt` - the alert the phone last published, read from its data item.
+- `SubAlertNotifier.kt` - the alert's notification with a Sub now action, the "Sub not made" notice, and the buzz for the phone's answer.
+- `SubNow.kt` - sends a Sub now to the phone (only to a reachable device with the phone app), and the notification action's receiver.
+- `SubNowState.kt` - where the last Sub now stands, from sending to the phone's answer.
 
 ### `ai/` - training assistant integrations
 
@@ -218,20 +246,25 @@ that isn't to the local network.
 
 ## Tests
 
-Almost all tests are under `app/src/test/` and run on the JVM
-(`./gradlew testDebugUnitTest`), with no emulator. Those needing Android use
-Robolectric:
+Almost all tests are under `app/src/test/`, `shared/src/test/`, and
+`wear/src/test/` and run on the JVM (`./gradlew testDebugUnitTest`), with no
+emulator. Those needing Android use Robolectric:
 
 - `ai/` - drill prompt and parsing, provider response parsing, requests
   against a local mock server (`DrillTextGeneratorsTest`), endpoint URL
   checks, local network detection, and the encrypted settings store.
-- `data/` - the repository against an in-memory Room database, database
+- `data/` (in `:shared`, except the migration test, which reads the app's
+  schema assets) - the repository against an in-memory Room database, database
   migrations (from the exported schemas), backup format and restore, CSV
-  import and export, event types, game totals, and MVP votes.
+  import and export, event types, game totals, MVP votes, and the phone–watch
+  message formats.
 - `ui/` - player and season stats, playing-time targets, sport configuration,
   confirmation and other message text, the clock editor, keep-screen-on, the
   `AppViewModel`, `GameSyncViewModel`, and `TrainingViewModel` (with a fake AI provider), and
-  Compose UI tests of screens (`ScreenBehaviourTest`).
+  Compose UI tests of screens (`ScreenBehaviourTest`), and sub alerts (their
+  notification, clearing when the game ends, and the capability the watch
+  looks for).
+- `wear/` - reading an alert from its data item, and the Sub now states.
 
 `app/src/androidTest/` holds one instrumented smoke test, `CoachSmokeTest`, which
 plays a whole game in the real app (`./gradlew connectedDebugAndroidTest`, emulator
@@ -243,15 +276,21 @@ bundle on pushes when the signing secrets are set (see README, "Publishing").
 ## Build and dependency configuration
 
 - `settings.gradle.kts` configures plugin/dependency repositories and includes
-  the `:app` module.
+  the `:app`, `:shared`, `:wear`, and `:baselineprofile` modules.
 - Root `build.gradle.kts` declares shared Android, Kotlin Compose, and KSP
   plugins, and configures Spotless (ktlint) formatting: `./gradlew spotlessCheck`
-  checks it and `./gradlew spotlessApply` fixes it.
-- `app/build.gradle.kts` configures SDK levels, application ID, build types,
-  Compose, Room/KSP, and runtime dependencies. It also derives the version
+  checks it and `./gradlew spotlessApply` fixes it. It also derives the version
   (`versionCode` from the commit count, `versionName` from the latest `vX.Y.Z`
-  tag), signs release builds when an upload key is supplied, and builds the
-  transition build over the old app ID with `-PlegacyAppId`.
+  tag) and reads the release signing values, for both the phone and watch apps.
+- `app/build.gradle.kts` configures SDK levels, application ID, build types,
+  Compose, and runtime dependencies. It signs release builds when an upload key
+  is supplied, and builds the transition build over the old app ID with
+  `-PlegacyAppId`.
+- `shared/build.gradle.kts` configures the data layer library and Room/KSP
+  (its schemas export to `app/schemas`).
+- `wear/build.gradle.kts` configures the watch app: the phone's application ID,
+  `minSdk = 30`, the same signing, and a `versionCode` of the phone's plus
+  1,000,000,000 so the two uploads never collide.
 - `gradle/libs.versions.toml` centralizes every dependency and plugin version
   (including the Kotlin Compose compiler plugin and KSP) and their aliases.
 - `gradle.properties` turns on Gradle's build cache and configuration cache, so
@@ -271,6 +310,12 @@ flowchart LR
         SyncVM["GameSyncViewModel<br/>(one for the app)"]
         TrainingVM["TrainingViewModel"]
         SubService["SubReminderService<br/>(while a clock runs)"]
+        WatchOut["WatchSubAlerts ·<br/>WatchSubNowService"]
+    end
+
+    subgraph wear["wear/ (watch)"]
+        WatchListener["SubAlertListenerService"]
+        WatchScreen["SubAlertScreen ·<br/>notification"]
     end
 
     subgraph data["data/"]
@@ -294,6 +339,11 @@ flowchart LR
     SyncVM --> Repo
     SyncVM --> SubService
     SubService --> Repo
+    SubService --> WatchOut
+    WatchOut -- "alert (Data Layer)" --> WatchListener
+    WatchListener --> WatchScreen
+    WatchScreen -- "Sub now" --> WatchOut
+    WatchOut --> Repo
     Repo --> Room
     Files --> Room
     TrainingVM --> Settings

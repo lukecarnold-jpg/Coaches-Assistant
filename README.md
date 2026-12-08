@@ -76,7 +76,7 @@ The app is built with Kotlin, Jetpack Compose, Room, and an optional AI-powered 
   - "Switch sport" returns to the sport landing screen
   - "Language": the phone's language, English, Español, Français, or Italiano; the app switches straight away, and AI drills are generated in the chosen language. On Android 13+ the same choice is also in the phone's per-app language settings
   - "Minimum players to field a team" for the current sport, from 1 to a full side, defaulting to the sport's rules
-  - Substitutions: "Suggest substitutions" (on by default) and "Notify me when it's time to sub" (off by default; asks for the notifications permission on Android 13+). While a clock runs with notifications on, a foreground service (shown as a silent "Sub reminders on" notification) checks every 15 seconds, so reminders keep coming with the phone locked and the app in the background; it stops when the clock stops. Game Day mode silences it like any other app's, unless the coach allows Coaches Assistant in that mode's settings
+  - Substitutions: "Suggest substitutions" (on by default) and "Notify me when it's time to sub" (off by default; asks for the notifications permission on Android 13+). While a clock runs with notifications on, a foreground service (shown as a silent "Sub reminders on" notification) checks every 15 seconds, so reminders keep coming with the phone locked and the app in the background; it stops when the clock stops. Game Day mode silences it like any other app's, unless the coach allows Coaches Assistant in that mode's settings. With the watch app installed, the alert also goes to the paired watch (see "Watch app")
   - "Keep screen on while the clock runs" (on by default) stops the phone locking mid-game; the normal screen timeout returns as soon as the clock stops
   - "Show the running clock in notifications" (off by default; asks for the notifications permission on Android 13+): while a clock runs, a silent notification shows the game, period, score, and a live countdown, including on the lock screen, with a Stop clock button. The system counts it down, so it stays right with the app closed, and it disappears when the clock stops or the period ends
   - Choose which AI provider generates drills, and add, update, or remove that provider's API key directly in the app, encrypted at rest on-device with an AES-256-GCM key held in the Android Keystore (`ai/AiSettingsStore.kt`)
@@ -88,6 +88,16 @@ The app is built with Kotlin, Jetpack Compose, Room, and an optional AI-powered 
   - On Android 17+, reaching a server on the local network needs the "local network access" (Nearby devices) permission; the app asks for it when a local endpoint is saved or used, and explains how to turn it on if it was declined
   - Back up all data (every sport's players, games, events, and lineups) to a JSON file, and restore it on this or another device; a restore replaces all current data after a confirmation, and a file that can't be read leaves everything unchanged. API keys aren't included. Android's own backup also covers the database and the display, substitution, and sport settings (not API keys)
   - Selectively delete the current sport's players, games, or events (other sports are untouched), or delete everything across every sport
+
+## Watch app
+
+A Wear OS companion (`wear/`) shows the phone's substitution alerts on the coach's wrist. It's a first version, so that's all it does: the game clock, scores, and lineup stay on the phone.
+
+- The alert shows who to take off and who to put on, with how far each is from an even share, as a notification (it buzzes) and on the app's screen. Sub now makes the swap on the phone; the watch then says whether it was made, or that the lineup changed on the phone first, and buzzes once or twice to match.
+- It needs the paired phone, with Coaches Assistant, and the phone's "Notify me when it's time to sub" setting on, since the phone works out each suggestion. The watch keeps no game data of its own.
+- An alert goes away when the suggestion does, or when its game ends. The watch also hides any alert older than 30 minutes, in case the phone couldn't remove it.
+- The phone's own sub notification isn't forwarded to the watch, so each alert arrives once.
+- English, Spanish, French, and Italian, like the phone app.
 
 ## Tech stack
 
@@ -101,6 +111,7 @@ Every dependency and plugin version is in `gradle/libs.versions.toml`.
 - ViewModel / lifecycle patterns; screens collect state with `collectAsStateWithLifecycle`, so nothing is queried while the app is in the background
 - Room `2.8.5` + KSP `2.3.12`
 - OkHttp `5.5.0` (direct REST calls to every AI provider: Gemini, Anthropic, OpenAI, and OpenAI-compatible endpoints), with `okhttp-coroutines` so a request is cancelled along with its coroutine
+- Watch app: Play services Wearable `20.0.1` (the Wear Data Layer, also used by the phone app) and Wear Compose Material 3 `1.7.1`
 - AndroidX Security Crypto `1.1.0` — deprecated upstream; used only to move API keys saved by older versions out of `EncryptedSharedPreferences` on first launch, and can be removed once no installs predate that
 
 ## Requirements
@@ -109,7 +120,7 @@ From the current Gradle configuration:
 
 - `compileSdk = 37`
 - `targetSdk = 37`
-- `minSdk = 26`
+- `minSdk = 26` (the watch app: `minSdk = 30`, Wear OS 3 or later)
 - JDK 17
 - Android Studio with Android SDK 37 installed
 
@@ -188,6 +199,8 @@ adb install -r release.apk
 git tag v1.0.0 && git push origin v1.0.0
 ./gradlew bundleRelease   # from the tagged commit
 ```
+
+This builds two bundles: the phone app's (`app/build/outputs/bundle/release/`) and the watch app's (`wear/build/outputs/bundle/release/`). They share the application ID, so both go to the same Play listing: the watch bundle to its Wear OS release track.
 
 ### Signing
 
