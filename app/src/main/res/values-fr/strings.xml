@@ -572,7 +572,7 @@
     <string name="suggest_substitutions_setting">Suggérer des changements</string>
     <string name="suggest_substitutions_setting_description">Quand un joueur en jeu a 2 minutes d’avance sur une part égale du temps de jeu et qu’un joueur sur le banc a 2 minutes de retard, l’onglet Match propose de les échanger.</string>
     <string name="notify_substitutions_setting">M’avertir quand il faut faire un changement</string>
-    <string name="notify_substitutions_setting_description">Envoie aussi la suggestion sous forme de notification, avec un bouton Changer maintenant, pendant que le chrono tourne. Fonctionne avec l’application ouverte ou en arrière-plan. Avec le mode Jour de match activé, elle arrive en silence, sauf si vous autorisez Coaches Assistant dans les paramètres du mode Jour de match (Paramètres du téléphone → Modes → Jour de match).</string>
+    <string name="notify_substitutions_setting_description">Envoie aussi la suggestion sous forme de notification, avec un bouton Changer maintenant, pendant que le chrono tourne. Fonctionne avec l’application ouverte ou en arrière-plan. Avec l’application Coaches Assistant pour montre, elle arrive aussi sur votre montre, et vous pouvez faire le changement depuis celle-ci. Avec le mode Jour de match activé, elle arrive en silence, sauf si vous autorisez Coaches Assistant dans les paramètres du mode Jour de match (Paramètres du téléphone → Modes → Jour de match).</string>
     <!-- Cricket -->
     <string name="cricket_score_line" tools:ignore="PluralsCandidate">Nous %1$d/%2$d – %3$d/%4$d %5$s</string>
     <string name="cricket_score_line_no_opponent" tools:ignore="PluralsCandidate">Nous %1$d/%2$d – %3$d/%4$d Eux</string>

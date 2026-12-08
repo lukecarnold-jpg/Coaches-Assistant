@@ -562,7 +562,7 @@
     <string name="suggest_substitutions_setting">Suggest substitutions</string>
     <string name="suggest_substitutions_setting_description">When a player on court is 2 minutes ahead of an even share of playing time and one on the bench is 2 minutes behind, the Game tab suggests swapping them.</string>
     <string name="notify_substitutions_setting">Notify me when it\'s time to sub</string>
-    <string name="notify_substitutions_setting_description">Also sends the suggestion as a notification, with a Sub now button, while the clock runs. Works while the app is open or in the background. With Game Day mode on it arrives silently, unless you allow Coaches Assistant in the Game day mode\'s settings (phone Settings → Modes → Game day).</string>
+    <string name="notify_substitutions_setting_description">Also sends the suggestion as a notification, with a Sub now button, while the clock runs. Works while the app is open or in the background. With the Coaches Assistant watch app, it goes to your watch too, and you can sub from there. With Game Day mode on it arrives silently, unless you allow Coaches Assistant in the Game day mode\'s settings (phone Settings → Modes → Game day).</string>
 
     <!-- Cricket: recorded as a scorecard per player, with a field plan, instead of live with a clock -->
     <!-- e.g. "Us 145/6 – 140/9 Rivals": runs/wickets for each team. -->

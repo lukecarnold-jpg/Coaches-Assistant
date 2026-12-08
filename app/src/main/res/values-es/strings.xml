@@ -572,7 +572,7 @@
     <string name="suggest_substitutions_setting">Sugerir cambios</string>
     <string name="suggest_substitutions_setting_description">Cuando un jugador en juego lleva 2 minutos por encima de un reparto equitativo del tiempo de juego y uno del banquillo 2 minutos por debajo, la pestaña Partido sugiere cambiarlos.</string>
     <string name="notify_substitutions_setting">Avisarme cuando toque hacer un cambio</string>
-    <string name="notify_substitutions_setting_description">También envía la sugerencia como notificación, con un botón Cambiar ahora, mientras corre el reloj. Funciona con la app abierta o en segundo plano. Con el modo Día de partido activado llega en silencio, salvo que permitas Coaches Assistant en los ajustes del modo Día de partido (Ajustes del teléfono → Modos → Día de partido).</string>
+    <string name="notify_substitutions_setting_description">También envía la sugerencia como notificación, con un botón Cambiar ahora, mientras corre el reloj. Funciona con la app abierta o en segundo plano. Con la app de Coaches Assistant para reloj, también llega a tu reloj y puedes hacer el cambio desde allí. Con el modo Día de partido activado llega en silencio, salvo que permitas Coaches Assistant en los ajustes del modo Día de partido (Ajustes del teléfono → Modos → Día de partido).</string>
     <!-- Cricket -->
     <string name="cricket_score_line" tools:ignore="PluralsCandidate">Nosotros %1$d/%2$d – %3$d/%4$d %5$s</string>
     <string name="cricket_score_line_no_opponent" tools:ignore="PluralsCandidate">Nosotros %1$d/%2$d – %3$d/%4$d Ellos</string>
