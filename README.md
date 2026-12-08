@@ -94,7 +94,7 @@ The app is built with Kotlin, Jetpack Compose, Room, and an optional AI-powered 
 Every dependency and plugin version is in `gradle/libs.versions.toml`.
 
 - Kotlin (Compose compiler plugin `2.4.20`)
-- Android Gradle Plugin 9.4.1
+- Android Gradle Plugin 9.5.3
 - Gradle wrapper 9.8.0
 - Java 17
 - Jetpack Compose BOM `2026.09.00`
