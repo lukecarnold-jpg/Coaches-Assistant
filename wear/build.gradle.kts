@@ -71,6 +71,10 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.wear.compose.material3)
     implementation(libs.wear.compose.foundation)
+    // Previews of the screen on small and large watches; see SubAlertScreen.kt.
+    implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.compose.ui.tooling.preview)
+    debugImplementation(libs.compose.ui.tooling)
 
     testImplementation(libs.junit)
 }
