@@ -15,6 +15,15 @@ object WatchPaths {
     const val SUB_NOW = "/sub_now"
 }
 
+/**
+ * Data Layer capabilities, which tell the watch which connected device is the phone with this app,
+ * so it sends Sub now there and nowhere else. The phone app declares them in res/values/wear.xml.
+ */
+object WatchCapabilities {
+    /** The phone app, which makes the swaps a watch's Sub now asks for. */
+    const val SUB_NOW = "coaches_assistant_sub_now"
+}
+
 /** The keys a [WatchSubAlert] is stored under in its data item. */
 object WatchKeys {
     const val GAME_ID = "gameId"
