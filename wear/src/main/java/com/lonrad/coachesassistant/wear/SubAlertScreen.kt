@@ -143,6 +143,13 @@ private fun SubAlertScreenSmallPreview() {
     SubAlertScreen(previewAlert, SubNowStatus.NotMade, onSubNow = {})
 }
 
+// French has the longest wording ("C’est le moment de faire un changement").
+@Preview(device = "id:wearos_small_round", showSystemUi = true, locale = "fr", name = "Small round, French")
+@Composable
+private fun SubAlertScreenFrenchPreview() {
+    SubAlertScreen(previewAlert, SubNowStatus.NotMade, onSubNow = {})
+}
+
 @Preview(device = "id:wearos_large_round", showSystemUi = true, name = "Large round, sending")
 @Composable
 private fun SubAlertScreenSendingPreview() {

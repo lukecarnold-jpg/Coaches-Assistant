@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Coaches Assistant</string>
+    <string name="sub_title">C’est le moment de faire un changement</string>
+    <string name="sub_off_line">%1$s sort (%2$s d’avance)</string>
+    <string name="sub_on_line">%1$s entre (%2$s de retard)</string>
+    <string name="sub_now">Changer maintenant</string>
+    <string name="no_sub_due">Aucun changement à faire</string>
+    <string name="phone_not_reachable">Impossible de joindre votre téléphone</string>
+    <string name="sub_sending">Envoi…</string>
+    <string name="sub_made">Changement fait</string>
+    <string name="sub_not_made_title">Changement non fait</string>
+    <string name="sub_not_made">Changement impossible : la composition a changé sur votre téléphone</string>
+    <string name="phone_no_answer">Votre téléphone n’a pas répondu</string>
+    <string name="sub_alerts_channel">Changements</string>
+    <string name="sub_alerts_channel_description">Rappels de changement envoyés par votre téléphone</string>
+</resources>

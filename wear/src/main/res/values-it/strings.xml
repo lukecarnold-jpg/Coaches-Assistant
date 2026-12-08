@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Coaches Assistant</string>
+    <string name="sub_title">È ora di un cambio</string>
+    <string name="sub_off_line">Esce %1$s (%2$s avanti)</string>
+    <string name="sub_on_line">Entra %1$s (%2$s indietro)</string>
+    <string name="sub_now">Cambia ora</string>
+    <string name="no_sub_due">Nessun cambio da fare</string>
+    <string name="phone_not_reachable">Impossibile raggiungere il telefono</string>
+    <string name="sub_sending">Invio…</string>
+    <string name="sub_made">Cambio fatto</string>
+    <string name="sub_not_made_title">Cambio non fatto</string>
+    <string name="sub_not_made">Cambio non fatto: la formazione è cambiata sul telefono</string>
+    <string name="phone_no_answer">Il telefono non ha risposto</string>
+    <string name="sub_alerts_channel">Cambi</string>
+    <string name="sub_alerts_channel_description">Promemoria cambi dal telefono</string>
+</resources>
