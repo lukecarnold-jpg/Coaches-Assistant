@@ -103,9 +103,9 @@ A Wear OS companion (`wear/`) shows the phone's substitution alerts on the coach
 
 Every dependency and plugin version is in `gradle/libs.versions.toml`.
 
-- Kotlin (Compose compiler plugin `2.4.20`)
+- Kotlin (Compose compiler plugin `2.4.21`)
 - Android Gradle Plugin 9.5.3
-- Gradle wrapper 9.8.0
+- Gradle wrapper 9.8.1
 - Java 17
 - Jetpack Compose BOM `2026.09.00`
 - ViewModel / lifecycle patterns; screens collect state with `collectAsStateWithLifecycle`, so nothing is queried while the app is in the background
