@@ -52,6 +52,7 @@ object SubAlertNotifier {
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
+            .setContentIntent(openApp(context))
             // Goes away with the alert's age limit, in case the phone can't delete it.
             .setTimeoutAfter((alert.expiresAtMillis - System.currentTimeMillis()).coerceAtLeast(1L))
             .addAction(0, context.getString(R.string.sub_now), subNow)
@@ -79,6 +80,7 @@ object SubAlertNotifier {
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setAutoCancel(true)
+            .setContentIntent(openApp(context))
             .setSilent(true) // buzz() has already signalled it
             .build()
         @Suppress("MissingPermission") // checked above: notifications are enabled
@@ -108,6 +110,14 @@ object SubAlertNotifier {
         val playerOff = intent.getLongExtra(EXTRA_PLAYER_OFF, -1L).takeIf { it >= 0 } ?: return null
         return SubNowRequest(gameId = gameId, playerOnId = playerOn, playerOffId = playerOff)
     }
+
+    /** Tapping a notification opens the alert screen, which shows the alert and the last Sub now. */
+    private fun openApp(context: Context): PendingIntent = PendingIntent.getActivity(
+        context,
+        0,
+        Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+        PendingIntent.FLAG_IMMUTABLE,
+    )
 
     private fun ensureChannel(context: Context) {
         val channel = NotificationChannel(
