@@ -100,13 +100,6 @@ fun clockReading(elapsedMillis: Long, periodDurationMillis: Long): String =
         formatDuration(maxOf(0L, elapsedMillis))
     }
 
-fun formatDuration(millis: Long): String {
-    val totalSeconds = millis / 1000
-    val minutes = totalSeconds / 60
-    val seconds = totalSeconds % 60
-    return String.format(Locale.getDefault(), "%02d:%02d", minutes, seconds)
-}
-
 /** The period counts a new game can be set up with, and how each is labelled. */
 val PERIOD_COUNT_OPTIONS = listOf(
     2 to R.string.period_count_halves,

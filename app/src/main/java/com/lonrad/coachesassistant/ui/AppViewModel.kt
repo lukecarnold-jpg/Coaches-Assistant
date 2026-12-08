@@ -17,6 +17,7 @@ import com.lonrad.coachesassistant.data.GameRepository
 import com.lonrad.coachesassistant.data.PlayerEntity
 import com.lonrad.coachesassistant.data.Sport
 import com.lonrad.coachesassistant.data.displayLabel
+import com.lonrad.coachesassistant.data.formatDuration
 import com.lonrad.coachesassistant.data.remainingPeriodTimeMillis
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job

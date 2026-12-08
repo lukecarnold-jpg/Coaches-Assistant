@@ -13,6 +13,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.lonrad.coachesassistant.data.SubNowRequest
 import com.lonrad.coachesassistant.data.WatchSubAlert
+import com.lonrad.coachesassistant.data.formatDuration
 
 /** The watch's notification for a substitution alert, with a Sub now action. */
 object SubAlertNotifier {
@@ -29,11 +30,11 @@ object SubAlertNotifier {
         val text = context.getString(
             R.string.sub_off_line,
             alert.playerOffName,
-            formatMinutesSeconds(alert.offAheadMillis),
+            formatDuration(alert.offAheadMillis),
         ) + "\n" + context.getString(
             R.string.sub_on_line,
             alert.playerOnName,
-            formatMinutesSeconds(alert.onBehindMillis),
+            formatDuration(alert.onBehindMillis),
         )
         val subNow = PendingIntent.getBroadcast(
             context,

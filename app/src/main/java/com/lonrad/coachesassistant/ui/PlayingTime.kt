@@ -6,6 +6,7 @@ import com.lonrad.coachesassistant.data.GameEntity
 import com.lonrad.coachesassistant.data.GameEventEntity
 import com.lonrad.coachesassistant.data.PlayerEntity
 import com.lonrad.coachesassistant.data.capToPeriod
+import com.lonrad.coachesassistant.data.formatDuration
 import kotlin.math.abs
 
 /**

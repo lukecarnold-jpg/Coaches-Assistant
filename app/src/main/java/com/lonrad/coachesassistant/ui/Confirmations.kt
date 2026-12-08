@@ -10,6 +10,7 @@ import com.lonrad.coachesassistant.R
 import com.lonrad.coachesassistant.data.GameEntity
 import com.lonrad.coachesassistant.data.PlayerEntity
 import com.lonrad.coachesassistant.data.displayLabel
+import com.lonrad.coachesassistant.data.formatDuration
 import com.lonrad.coachesassistant.data.usesScorecards
 
 /**

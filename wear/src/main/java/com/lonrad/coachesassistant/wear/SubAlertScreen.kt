@@ -26,6 +26,7 @@ import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
 import com.lonrad.coachesassistant.data.SubNowRequest
 import com.lonrad.coachesassistant.data.WatchSubAlert
+import com.lonrad.coachesassistant.data.formatDuration
 
 /**
  * The watch's one screen: the substitution the phone suggests, or that none is due, and how the
@@ -85,13 +86,13 @@ private fun AlertList(alert: WatchSubAlert, status: SubNowStatus, onSubNow: (Sub
             }
             item {
                 AlertLine(
-                    stringResource(R.string.sub_off_line, alert.playerOffName, formatMinutesSeconds(alert.offAheadMillis)),
+                    stringResource(R.string.sub_off_line, alert.playerOffName, formatDuration(alert.offAheadMillis)),
                     transformationSpec,
                 )
             }
             item {
                 AlertLine(
-                    stringResource(R.string.sub_on_line, alert.playerOnName, formatMinutesSeconds(alert.onBehindMillis)),
+                    stringResource(R.string.sub_on_line, alert.playerOnName, formatDuration(alert.onBehindMillis)),
                     transformationSpec,
                 )
             }
@@ -122,12 +123,6 @@ private fun statusMessage(status: SubNowStatus): Int? = when (status) {
     is SubNowStatus.NoAnswer -> R.string.phone_no_answer
     SubNowStatus.Made -> R.string.sub_made
     SubNowStatus.NotMade -> R.string.sub_not_made
-}
-
-/** Minutes and seconds, as the phone shows playing time (00:00). */
-fun formatMinutesSeconds(millis: Long): String {
-    val totalSeconds = millis / 1000
-    return String.format(java.util.Locale.getDefault(), "%02d:%02d", totalSeconds / 60, totalSeconds % 60)
 }
 
 private val previewAlert = WatchSubAlert(

@@ -18667,7 +18667,7 @@ SPLcom/lonrad/coachesassistant/ui/GameDayModeKt$$ExternalSyntheticLambda7;-><ini
 Lcom/lonrad/coachesassistant/ui/GameFormattingKt;
 SPLcom/lonrad/coachesassistant/ui/GameFormattingKt;-><clinit>()V
 SPLcom/lonrad/coachesassistant/ui/GameFormattingKt;->eventPeriods(Ljava/util/List;)Ljava/util/Map;
-SPLcom/lonrad/coachesassistant/ui/GameFormattingKt;->formatDuration(J)Ljava/lang/String;
+SPLcom/lonrad/coachesassistant/data/GameCsvIoKt;->formatDuration(J)Ljava/lang/String;
 SPLcom/lonrad/coachesassistant/ui/GameFormattingKt;->getPERIOD_COUNT_OPTIONS()Ljava/util/List;
 SPLcom/lonrad/coachesassistant/ui/GameFormattingKt;->periodLabel(Lcom/lonrad/coachesassistant/data/GameEntity;)Lcom/lonrad/coachesassistant/ui/UiText;
 SPLcom/lonrad/coachesassistant/ui/GameFormattingKt;->periodLabel(Lcom/lonrad/coachesassistant/data/GameEntity;I)Lcom/lonrad/coachesassistant/ui/UiText;

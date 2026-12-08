@@ -16,6 +16,7 @@ import com.lonrad.coachesassistant.data.GameRepository
 import com.lonrad.coachesassistant.data.Sport
 import com.lonrad.coachesassistant.data.currentGameTimeMillis
 import com.lonrad.coachesassistant.data.displayLabel
+import com.lonrad.coachesassistant.data.formatDuration
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
