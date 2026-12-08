@@ -8,7 +8,9 @@ plugins {
 // and game logic as the phone app.
 android {
     namespace = "com.lonrad.coachesassistant.shared"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         minSdk = 26

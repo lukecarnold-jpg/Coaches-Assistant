@@ -103,14 +103,14 @@ A Wear OS companion (`wear/`) shows the phone's substitution alerts on the coach
 
 Every dependency and plugin version is in `gradle/libs.versions.toml`.
 
-- Kotlin (Compose compiler plugin `2.4.21`)
+- Kotlin (Compose compiler plugin `2.5.0`)
 - Android Gradle Plugin 9.5.3
-- Gradle wrapper 9.8.1
+- Gradle wrapper 9.9.3
 - Java 17
-- Jetpack Compose BOM `2026.09.00`
+- Jetpack Compose BOM `2026.12.00`
 - ViewModel / lifecycle patterns; screens collect state with `collectAsStateWithLifecycle`, so nothing is queried while the app is in the background
-- Room `2.8.5` + KSP `2.3.12`
-- OkHttp `5.5.0` (direct REST calls to every AI provider: Gemini, Anthropic, OpenAI, and OpenAI-compatible endpoints), with `okhttp-coroutines` so a request is cancelled along with its coroutine
+- Room `2.8.5` + KSP `2.3.15`
+- OkHttp `5.5.1` (direct REST calls to every AI provider: Gemini, Anthropic, OpenAI, and OpenAI-compatible endpoints), with `okhttp-coroutines` so a request is cancelled along with its coroutine
 - Watch app: Play services Wearable `20.0.1` (the Wear Data Layer, also used by the phone app) and Wear Compose Material 3 `1.7.1`
 - AndroidX Security Crypto `1.1.0` — deprecated upstream; used only to move API keys saved by older versions out of `EncryptedSharedPreferences` on first launch, and can be removed once no installs predate that
 
@@ -118,11 +118,11 @@ Every dependency and plugin version is in `gradle/libs.versions.toml`.
 
 From the current Gradle configuration:
 
-- `compileSdk = 37`
+- `compileSdk` 37.1 (API 37 with minor API level 1, which Compose 1.13 needs)
 - `targetSdk = 37`
 - `minSdk = 26` (the watch app: `minSdk = 30`, Wear OS 3 or later)
 - JDK 17
-- Android Studio with Android SDK 37 installed
+- Android Studio with Android SDK Platform 37.1 installed (Gradle downloads it if it's missing)
 
 ## Setup
 
