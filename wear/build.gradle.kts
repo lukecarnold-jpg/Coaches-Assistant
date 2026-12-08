@@ -18,7 +18,9 @@ val watchVersionCodeOffset = 1_000_000_000
 
 android {
     namespace = "com.lonrad.coachesassistant.wear"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         applicationId = "com.lonrad.coachesassistant"

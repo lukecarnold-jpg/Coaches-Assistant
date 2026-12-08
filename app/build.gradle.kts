@@ -30,7 +30,9 @@ val legacyTransitionBuild: Boolean = providers.gradleProperty("legacyAppId").isP
 
 android {
     namespace = "com.lonrad.coachesassistant"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         applicationId = if (legacyTransitionBuild) "com.example.basketballrotation" else "com.lonrad.coachesassistant"
