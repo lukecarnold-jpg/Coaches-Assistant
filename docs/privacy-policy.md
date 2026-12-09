@@ -1,6 +1,6 @@
 # Coaches Assistant — Privacy Policy
 
-_Effective: 14 October 2026_
+_Effective: 10 December 2026_
 
 Coaches Assistant is an app for sports coaches to manage team rosters, track games, and generate training drills. This policy explains what information the app handles and where it goes.
 
@@ -50,8 +50,9 @@ Google Play services carries the alert between your phone and watch: directly wh
 
 ## Backups and exports
 
-- **Android backup:** if you have Android's backup turned on, your rosters and games may be included in your device's backup (for example, to your Google account) and restored to a new device, like other apps' data, along with your sport and display settings. API keys and AI provider settings are not included.
-- **Files you create:** backups, roster CSVs, game CSVs, and notes you export are saved where you choose. What happens to those files afterwards is up to you.
+- **Android backup:** if you have Android's backup turned on, your sport and display settings are included in your device's backup (for example, to your Google account). Your rosters and games are included only on Android 12 and later, and only when that backup is end-to-end encrypted, which needs a screen lock on your phone; otherwise they're left out. Moving to a new phone with a direct transfer from your old one also copies them. API keys and AI provider settings are never included.
+- **Backup passwords:** when you save a backup, you can protect it with a password. The backup is then encrypted, and nobody can read the names and games in it without that password. The app doesn't keep the password, and we never receive it, so it can't be recovered: if you lose it, the backup can't be opened.
+- **Files you create:** backups, roster CSVs, game CSVs, and notes you export are saved where you choose. CSVs, notes, and backups saved without a password are plain text that anyone with the file can read. What happens to those files afterwards is up to you.
 
 ## Permissions
 
