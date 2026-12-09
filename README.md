@@ -235,8 +235,10 @@ Play requires a privacy policy URL. The policy is [`docs/privacy-policy.md`](doc
 
 For Play's **Data safety** form, the relevant facts (review them against Google's current definitions before submitting):
 
-- Everything the coach enters (rosters, games, notes) stays on the device; the app has no server, accounts, ads, analytics, or crash reporting.
-- The only network traffic is generating drills: the selected sport and age group (and the app's language, when it isn't English), plus the user's own API key, go to the AI provider the user chose. No player or game data is sent.
+- Everything the coach enters (rosters, games, notes) stays on the device, apart from the watch alerts below; the app has no server, accounts, ads, analytics, or crash reporting.
+- The only internet traffic the app makes itself is generating drills: the selected sport and age group (and the app's language, when it isn't English), plus the user's own API key, go to the AI provider the user chose. No player or game data is sent with it.
+- With the watch app installed and substitution notifications on, each substitution alert goes to the coach's own paired watch: two players' names and jersey numbers, how far each is from an even share of playing time, and the game's ID. Google Play services' Wear Data Layer carries it, directly over Bluetooth or Wi-Fi, or through Google's servers when the watch isn't connected to the phone directly. It never reaches the developer.
+- Backups saved with a password are encrypted (AES-256-GCM); the password isn't stored or sent anywhere.
 - Data is encrypted in transit (all built-in providers use HTTPS; plain HTTP is only allowed to a server on the user's local network).
 - Users can delete their data in the app (Settings → Delete data) or by uninstalling.
 - Reporting a drill opens the user's own email app with the report; the app itself sends nothing, and the user decides whether to send the email.
