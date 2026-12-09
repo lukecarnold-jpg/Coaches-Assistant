@@ -1,5 +1,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="auth_prompt_title">Confirmez votre identité</string>
+    <string name="auth_unavailable">Impossible de vérifier le verrouillage de l\'écran : l\'action n\'a pas été effectuée. Veuillez réessayer.</string>
     <string name="backup_password_title">Protéger cette sauvegarde par un mot de passe ?</string>
     <string name="backup_password_hint">La sauvegarde est chiffrée : sans le mot de passe, personne ne peut lire les noms ni les matchs qu’elle contient. Si vous perdez le mot de passe, la sauvegarde ne pourra plus être ouverte.</string>
     <string name="backup_password_field">Mot de passe</string>
