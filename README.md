@@ -112,7 +112,7 @@ Every dependency and plugin version is in `gradle/libs.versions.toml`.
 - Room `2.8.5` + KSP `2.3.15`
 - OkHttp `5.5.1` (direct REST calls to every AI provider: Gemini, Anthropic, OpenAI, and OpenAI-compatible endpoints), with `okhttp-coroutines` so a request is cancelled along with its coroutine
 - Watch app: Play services Wearable `20.0.1` (the Wear Data Layer, also used by the phone app) and Wear Compose Material 3 `1.7.1`
-- AndroidX Biometric `1.1.0` — asks for the phone's unlock before showing an API key, backing up or restoring, or deleting data (`ui/DeviceAuth.kt`)
+- AndroidX Biometric `1.4.0` — asks for the phone's unlock before showing an API key, backing up or restoring, or deleting data (`ui/DeviceAuth.kt`)
 - AndroidX Security Crypto `1.1.0` — deprecated upstream. Only the transition build (`-PlegacyAppId`) includes it, to move API keys saved by pre-4.2 builds out of `EncryptedSharedPreferences` on first launch (`src/legacy`). The published app doesn't include it
 
 ## Requirements
