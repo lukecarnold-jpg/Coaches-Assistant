@@ -229,6 +229,13 @@ To have CI build the signed bundle on every push to `master`, add these reposito
 
 Release builds are obfuscated by R8 but keep line numbers (`app/proguard-rules.pro`), so a stack trace can be turned back into real names with that build's `app/build/outputs/mapping/release/mapping.txt`. A bundle built with `./gradlew bundleRelease` carries its mapping inside it, so Play Console deobfuscates its crash reports on its own. For anything else, keep the mapping from the build you shipped: CI attaches it to every run as the `r8-mapping` artifact, and `retrace` (in the Android SDK's `cmdline-tools`) applies it, e.g. `retrace mapping.txt stacktrace.txt`.
 
+### Memory and DEX requirements
+
+Google Play's product requirements for memory and DEX code apply from **15 February 2027**. After each release, check both apps (phone and watch) in Play Console:
+
+- **Memory:** in Android vitals, the daily P90 memory metrics (anonymous RSS plus swap, and bitmap memory) must stay below Play's documented P90 thresholds on phones and tablets. In December 2026, a release-like build (`./gradlew :app:assembleBenchmarkRelease`) used about 70 MB of anonymous RSS plus swap on a Pixel 10 Pro emulator (Android 17), with no rise after 1,500 random taps or in the background. Read it yourself with `adb shell dumpsys meminfo com.lonrad.coachesassistant` and the `RssAnon` and `VmSwap` lines of `/proc/<pid>/status`. The app draws no bitmaps, and its screens stop collecting data 5 seconds after they're hidden (`SharingStarted.WhileSubscribed(5_000)`). Keep both true when adding features.
+- **DEX:** the app bundle explorer shows each bundle's DEX size. The rule applies only above 10 MB of DEX, which then needs at least 25% coverage from optimization, shrinking, and obfuscation. In December 2026 the phone app had 3.7 MB and the watch app 1.8 MB, with R8 (`proguard-android-optimize`) renaming 98% of classes in each. Keep `proguard-rules.pro` keep rules narrow; a broad `-keep` or `-dontoptimize` lowers that coverage.
+
 ### Privacy policy and Play listing
 
 Play requires a privacy policy URL. The policy is [`docs/privacy-policy.md`](docs/privacy-policy.md), and since this repository is public it can be linked directly: <https://github.com/lukecarnold-jpg/Coaches-Assistant/blob/master/docs/privacy-policy.md>. GitHub Pages would give it a shorter address. Update its effective date whenever it changes.
