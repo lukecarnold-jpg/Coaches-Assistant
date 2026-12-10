@@ -268,7 +268,8 @@ emulator. Those needing Android use Robolectric:
 - `ui/` - player and season stats, playing-time targets, sport configuration,
   confirmation and other message text, the clock editor, keep-screen-on, the
   `AppViewModel`, `GameSyncViewModel`, and `TrainingViewModel` (with a fake AI provider), and
-  Compose UI tests of screens (`ScreenBehaviourTest`), and sub alerts (their
+  Compose UI tests of screens (`ScreenBehaviourTest`), the device unlock check on
+  Android 8, 10, and 11 (`DeviceAuthTest`), and sub alerts (their
   notification, clearing when the game ends, and the capability the watch
   looks for).
 - `wear/` - reading an alert from its data item, and the Sub now states.
