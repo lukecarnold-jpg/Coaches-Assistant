@@ -89,6 +89,19 @@ class GameCsvIoTest {
     }
 
     @Test
+    fun exportThenImportPlayersCsv_keepsANameWithALineBreakOnOneRow() = runBlocking {
+        repository.addPlayer(Sport.BASKETBALL, "Ava\nSmith", 4)
+        repository.addPlayer(Sport.BASKETBALL, "Fay", 6)
+        val uri = fileUri("roster.csv")
+
+        csvIo.exportPlayersCsv(contentResolver, uri, Sport.BASKETBALL)
+        csvIo.importPlayersCsv(contentResolver, uri, Sport.NETBALL)
+
+        val imported = database.playerDao().getAllBySport(Sport.NETBALL.name)
+        assertEquals(setOf("Ava Smith" to 4, "Fay" to 6), imported.map { it.name to it.jerseyNumber }.toSet())
+    }
+
+    @Test
     fun importPlayersCsv_survivesAQuotedNameContainingACommaAndSkipsBlankLines() = runBlocking {
         val uri = fileUri("roster.csv")
         File(uri.path!!).writeText(

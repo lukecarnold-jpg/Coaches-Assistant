@@ -93,9 +93,10 @@ jobs:
           RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
         run: |
+          # The trap removes the keystore even when the build fails.
+          trap 'rm -f "$RUNNER_TEMP/release.jks"' EXIT
           echo "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
           RELEASE_STORE_FILE="$RUNNER_TEMP/release.jks" ./gradlew bundleRelease
-          rm "$RUNNER_TEMP/release.jks"
 
       - name: Upload signed release bundle
         if: github.event_name == 'push' && env.HAS_RELEASE_KEYSTORE == 'true'
@@ -113,4 +114,6 @@ jobs:
           name: reports
           path: |
             app/build/reports/tests
+            shared/build/reports/tests
+            wear/build/reports/tests
             app/build/reports/lint-results-debug.html

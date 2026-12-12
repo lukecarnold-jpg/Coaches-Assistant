@@ -78,7 +78,8 @@ class BackupIo(private val database: AppDatabase) {
      * [password] (see [BackupFormat.decode]).
      */
     suspend fun restore(text: String, password: String? = null): BackupCounts {
-        val data = BackupFormat.decode(text, password)
+        // Decrypting (PBKDF2) and parsing a whole backup is slow, so it stays off the main thread.
+        val data = withContext(Dispatchers.Default) { BackupFormat.decode(text, password) }
         replaceAll(data)
         return BackupCounts(players = data.players.size, games = data.games.size)
     }

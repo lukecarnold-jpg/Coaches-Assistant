@@ -125,7 +125,7 @@ fun subSuggestionExclusions(players: List<PlayerEntity>, config: SportConfig, ev
  */
 fun offWithoutReplacement(events: List<GameEventEntity>): Set<Long> {
     val out = mutableSetOf<Long>()
-    events.sortedWith(compareBy({ it.timestamp }, { it.id })).forEach { event ->
+    events.sortedBy { it.id }.forEach { event ->
         when (EventType.fromRaw(event.type)) {
             EventType.SUBSTITUTION -> {
                 event.playerId?.let { out -= it }

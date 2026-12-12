@@ -74,8 +74,32 @@ class BackupFormatTest {
 
     @Test
     fun decode_rejectsBackupsFromANewerVersion() {
-        val newer = JSONObject(BackupFormat.encode(data, 0L)).put("formatVersion", BackupFormat.ENCRYPTED_FORMAT_VERSION + 1)
+        val newer = JSONObject(BackupFormat.encode(data, 0L)).put("formatVersion", BackupFormat.TIMEOUTS_FORMAT_VERSION + 1)
         assertRejected(newer.toString(), R.string.backup_from_newer_app)
+    }
+
+    @Test
+    fun encode_writesABackupWithTimeoutsAsTheTimeoutsVersion_butOthersAsBefore() {
+        val withTimeout = data.copy(
+            gameEvents = data.gameEvents + GameEventEntity(id = 8, gameId = 5, timestamp = 3_000L, type = EventType.TIMEOUT.name, gameTimeMillis = 1L),
+        )
+
+        val plain = JSONObject(BackupFormat.encode(withTimeout, 0L))
+        assertEquals(BackupFormat.TIMEOUTS_FORMAT_VERSION, plain.getInt("formatVersion"))
+        assertEquals(withTimeout, BackupFormat.decode(plain.toString()))
+        assertEquals(BackupFormat.FORMAT_VERSION, JSONObject(BackupFormat.encode(data, 0L)).getInt("formatVersion"))
+    }
+
+    @Test
+    fun encrypted_backupWithTimeoutsIsTheTimeoutsVersionAndStillDecrypts() {
+        val withTimeout = data.copy(
+            gameEvents = data.gameEvents + GameEventEntity(id = 8, gameId = 5, timestamp = 3_000L, type = EventType.TIMEOUT.name, gameTimeMillis = 1L),
+        )
+
+        val envelope = BackupFormat.encode(withTimeout, 0L, password = "correct horse")
+
+        assertEquals(BackupFormat.TIMEOUTS_FORMAT_VERSION, JSONObject(envelope).getInt("formatVersion"))
+        assertEquals(withTimeout, BackupFormat.decode(envelope, password = "correct horse"))
     }
 
     @Test

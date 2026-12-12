@@ -217,16 +217,18 @@ fun latestEventTimeThisPeriod(events: List<GameEventEntity>, periodDurationMilli
  */
 fun eventPeriods(events: List<GameEventEntity>): Map<Long, Int> {
     var period = 1
-    return events.sortedWith(compareBy({ it.timestamp }, { it.id })).associate { event ->
+    return events.sortedBy { it.id }.associate { event ->
         (event.id to period).also { if (event.type == EventType.PERIOD_CHANGE.name) period++ }
     }
 }
 
 /**
- * Which half [period] falls in, with a game's [periodCount] periods split evenly between two halves:
- * 2 halves of one period each, or 4 quarters with two in each half.
+ * Which of the two halves [period] falls in. A game's [periodCount] periods are split as evenly as
+ * they go: 2 halves of one period each, 4 quarters with two in each half, and 3 periods with the
+ * first two in the first half and the last in the second. Every format gets two halves, so a
+ * half's timeout allowance is the same whatever the period count.
  */
-fun halfOfPeriod(period: Int, periodCount: Int): Int = (period - 1) / maxOf(1, periodCount / 2)
+fun halfOfPeriod(period: Int, periodCount: Int): Int = (period - 1) * 2 / maxOf(1, periodCount)
 
 /** The timeouts our team has called in the half [game] is in now (see [EventType.TIMEOUT]). */
 fun List<GameEventEntity>.timeoutsCalledInCurrentHalf(game: GameEntity): Int {

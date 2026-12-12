@@ -6,9 +6,11 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.edit
+import com.lonrad.coachesassistant.BuildConfig
 import com.lonrad.coachesassistant.MainActivity
 import com.lonrad.coachesassistant.R
 import com.lonrad.coachesassistant.data.AppDatabase
@@ -17,6 +19,7 @@ import com.lonrad.coachesassistant.data.Sport
 import com.lonrad.coachesassistant.data.currentGameTimeMillis
 import com.lonrad.coachesassistant.data.displayLabel
 import com.lonrad.coachesassistant.data.formatDuration
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -166,7 +169,16 @@ object SubReminders {
      * coach already subbed, or ended the game), which also means the alert was out of date.
      */
     suspend fun makeSwap(context: Context, gameId: Long, playerOn: Long, playerOff: Long): Boolean {
-        val made = GameRepository(AppDatabase.getInstance(context)).substitute(gameId, playerOn, playerOff) != null
+        // This runs with no screen to report to (a notification, or a watch request), so a failure
+        // is logged and reads as "not made" instead of crashing the app.
+        val made = try {
+            GameRepository(AppDatabase.getInstance(context)).substitute(gameId, playerOn, playerOff) != null
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            logBackgroundFailure("SubReminders", e)
+            false
+        }
         cancel(context)
         return made
     }
@@ -202,6 +214,14 @@ object SubReminders {
         }
         context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
     }
+}
+
+/**
+ * Logs a failure in background work nothing can show to the coach. A release build logs only the
+ * failure's type, like launchSafely: its message and stack trace can carry the coach's data.
+ */
+internal fun logBackgroundFailure(tag: String, e: Throwable) {
+    if (BuildConfig.DEBUG) Log.e(tag, "Background work failed", e) else Log.e(tag, "Background work failed: ${e.javaClass.simpleName}")
 }
 
 /** The reminder's Sub now action: makes the suggested swap, even if the app isn't running. */

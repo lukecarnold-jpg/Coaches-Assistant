@@ -120,4 +120,34 @@ class TimeoutTest {
         assertEquals(1, halfOfPeriod(period = 3, periodCount = 4))
         assertEquals(1, halfOfPeriod(period = 4, periodCount = 4))
     }
+
+    @Test
+    fun deletingEventsMidGame_restartsThePeriod_soTheHalfAllowanceStillApplies() = runBlocking {
+        val gameId = newGame(periodCount = 4)
+        repository.advancePeriod(gameId)
+        repository.advancePeriod(gameId)
+        repository.clearSelectedData(Sport.BASKETBALL, players = false, games = false, events = true)
+        assertEquals(1, database.gameDao().getById(gameId)!!.currentPeriod)
+
+        assertNotNull(repository.callTimeout(gameId, timeoutsPerHalf = 2))
+        assertNotNull(repository.callTimeout(gameId, timeoutsPerHalf = 2))
+        assertNull(repository.callTimeout(gameId, timeoutsPerHalf = 2))
+    }
+
+    @Test
+    fun eventPeriods_followRecordingOrder_evenIfTheClockWasSetBack() {
+        // The phone's clock went back after the period change, so this timeout has an earlier timestamp.
+        val events = listOf(
+            GameEventEntity(id = 1, gameId = 1, timestamp = 5_000, type = EventType.PERIOD_CHANGE.name, gameTimeMillis = 0),
+            GameEventEntity(id = 2, gameId = 1, timestamp = 1_000, type = EventType.TIMEOUT.name, gameTimeMillis = 0),
+        )
+        assertEquals(2, eventPeriods(events).getValue(2))
+    }
+
+    @Test
+    fun halfOfPeriod_threePeriodsGiveTwoHalves_notOneEachPeriod() {
+        assertEquals(0, halfOfPeriod(period = 1, periodCount = 3))
+        assertEquals(0, halfOfPeriod(period = 2, periodCount = 3))
+        assertEquals(1, halfOfPeriod(period = 3, periodCount = 3))
+    }
 }

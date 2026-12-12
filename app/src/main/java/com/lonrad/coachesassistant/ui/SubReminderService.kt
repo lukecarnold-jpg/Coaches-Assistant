@@ -18,6 +18,7 @@ import com.lonrad.coachesassistant.data.AppDatabase
 import com.lonrad.coachesassistant.data.GameEntity
 import com.lonrad.coachesassistant.data.GameRepository
 import com.lonrad.coachesassistant.data.remainingPeriodTimeMillis
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -39,7 +40,12 @@ import kotlinx.coroutines.launch
  * When the period's time runs out it stops that game's clock, as the Game tab would.
  */
 class SubReminderService : Service() {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    // A failure here (say, a database error mid-game) is logged rather than ending the process.
+    private val scope = CoroutineScope(
+        SupervisorJob() + Dispatchers.Default + CoroutineExceptionHandler { _, e ->
+            logBackgroundFailure("SubReminderService", e)
+        },
+    )
     private lateinit var repository: GameRepository
     private lateinit var wakeLock: PowerManager.WakeLock
     private var started = false

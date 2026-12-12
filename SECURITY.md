@@ -13,7 +13,7 @@ Only the latest release is supported with security fixes. Fixes land on `master`
 
 If you're on an older version, update to the latest release before reporting. The problem may already be fixed.
 
-[GitHub Releases](https://github.com/lukecarnold-jpg/Coaches-Assistant/releases) publish source code and release notes only, with no prebuilt APKs. If you find a Coaches Assistant APK on another site, it wasn't published through this repository.
+[GitHub Releases](https://github.com/lukecarnold-jpg/Coaches-Assistant/releases) publish source code and release notes only, with no prebuilt APKs. A signed release bundle (`.aab`, not an APK) is attached to each CI run on `master` as a workflow artifact, so anyone who can view that run can download it; it isn't a published release. If you find a Coaches Assistant APK on another site, it wasn't published through this repository.
 
 ## Reporting a Vulnerability
 
@@ -95,7 +95,7 @@ These are the properties the app is built to keep, so a report that breaks one o
 
 ### Platform
 
-- **Few exported components.** On the phone, the launcher activity and `WatchSubNowService` are exported; on the watch, its launcher activity and `SubAlertListenerService`. The two services must be exported for Google Play services to deliver Wear Data Layer events, and it delivers them only between apps with the same application ID signed with the same key, so another app can't send them a fake alert or Sub now. A Sub now is checked against the game's current lineup before anything changes. The notification receivers and the substitution reminder service aren't exported.
+- **Few exported components.** On the phone, the launcher activity and `WatchSubNowService` are exported; on the watch, its launcher activity and `SubAlertListenerService`. The two services must be exported for Google Play services to deliver Wear Data Layer events, and it delivers them only between apps with the same application ID signed with the same key, so another app can't send them a fake alert or Sub now. A Sub now is checked against the game's current lineup and the roster before anything changes. The notification receivers and the substitution reminder service aren't exported. The release build also exports AndroidX's profile installer receiver, which only callers holding the system's `DUMP` permission can reach.
 - **Permissions only when needed.** Notifications, local network access, and Do Not Disturb access are requested only when you turn on the feature that needs them. The watch app asks for notifications when it's first opened (alerts are all it does), and uses vibration to signal whether a Sub now was made.
 - **Device unlock for sensitive actions.** Showing an API key, backing up or restoring, and deleting data ask for the phone's unlock (AndroidX Biometric) when a screen lock is set. Android 8 to 10 can't ask for the screen lock on its own, so there a fingerprint or face also counts. Without a screen lock they proceed as before. If the lock can't be checked, the action is refused with a message.
 - **Deprecated library only in the transition build.** AndroidX Security Crypto is compiled only into the transition build (`-PlegacyAppId`), which moves keys saved by pre-4.2 builds. The published app doesn't include it.

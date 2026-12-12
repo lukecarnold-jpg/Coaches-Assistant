@@ -154,6 +154,8 @@ class StopGameClockReceiver : BroadcastReceiver() {
             try {
                 GameRepository(AppDatabase.getInstance(appContext)).stopTimer(gameId)
                 GameClockNotification.cancel(appContext, gameId)
+            } catch (e: Exception) {
+                logBackgroundFailure("StopGameClockReceiver", e)
             } finally {
                 pending.finish()
             }

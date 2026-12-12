@@ -37,7 +37,8 @@ class GameCsvIo(private val database: AppDatabase) {
                     writer.appendLine(
                         listOf(
                             player.id.toString(),
-                            escapeCsv(player.name),
+                            // Import reads the file line by line, so a line break in a name would split the row.
+                            escapeCsv(player.name.replace(LINE_BREAKS, " ")),
                             player.jerseyNumber?.toString().orEmpty(),
                             escapeCsv(player.position.orEmpty()),
                         ).joinToString(","),
@@ -157,7 +158,7 @@ class GameCsvIo(private val database: AppDatabase) {
                                 escapeCsv(game.notes),
                                 event.id.toString(),
                                 escapeCsv(formatDate(event.timestamp)),
-                                formatDuration(event.gameTimeMillis),
+                                formatDuration(event.gameTimeMillis, Locale.ROOT),
                                 escapeCsv(event.type),
                                 escapeCsv(player?.name.orEmpty()),
                                 player?.jerseyNumber?.toString().orEmpty(),
@@ -260,20 +261,21 @@ internal fun lineupNoteToNames(note: String, players: Map<Long, PlayerEntity>): 
     return names.joinToString(" | ")
 }
 
+/** A date for the exported files: always ASCII digits, so the files read the same on any phone. */
 internal fun formatDate(timeMillis: Long): String {
-    val formatter = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
+    val formatter = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ROOT)
     return formatter.format(Date(timeMillis))
 }
 
 /**
  * Minutes and seconds (00:00), how playing time and the game clock read everywhere: on the phone,
- * on the watch, and in CSV exports.
+ * on the watch, and in CSV exports. Exports pass [Locale.ROOT] for ASCII digits.
  */
-fun formatDuration(millis: Long): String {
+fun formatDuration(millis: Long, locale: Locale = Locale.getDefault()): String {
     val totalSeconds = millis / 1000
     val minutes = totalSeconds / 60
     val seconds = totalSeconds % 60
-    return String.format(Locale.getDefault(), "%02d:%02d", minutes, seconds)
+    return String.format(locale, "%02d:%02d", minutes, seconds)
 }
 
 /**
@@ -292,6 +294,8 @@ internal fun unescapeCsvFormula(value: String): String =
     if (value.length >= 2 && value[0] == '\'' && value[1] in FORMULA_TRIGGERS) value.substring(1) else value
 
 private val FORMULA_TRIGGERS = setOf('=', '+', '-', '@', '\t', '\r')
+
+private val LINE_BREAKS = Regex("[\\r\\n]+")
 
 internal fun parseCsvLine(line: String): List<String> {
     val result = mutableListOf<String>()

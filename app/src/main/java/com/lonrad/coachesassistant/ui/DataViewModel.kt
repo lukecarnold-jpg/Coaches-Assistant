@@ -17,10 +17,12 @@ import com.lonrad.coachesassistant.data.GameRepository
 import com.lonrad.coachesassistant.data.Sport
 import com.lonrad.coachesassistant.shared.R as SharedR
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Moving data in and out for [sport]: backup and restore, CSV and notes files, and clearing data. */
 class DataViewModel(
@@ -75,7 +77,8 @@ class DataViewModel(
             runCatching {
                 backupIo.readFile(getApplication<Application>().contentResolver, uri)
             }.onSuccess { text ->
-                if (BackupFormat.isEncrypted(text)) {
+                // Parses the whole file to find out, so it runs off the main thread.
+                if (withContext(Dispatchers.Default) { BackupFormat.isEncrypted(text) }) {
                     _pendingRestore.value = text
                 } else {
                     restore(text, password = null)

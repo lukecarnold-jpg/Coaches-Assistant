@@ -28,23 +28,27 @@ class BackupPasswordRequiredException : BackupFormatException(R.string.backup_pa
  *
  * A plain backup is [FORMAT_VERSION]. A password-protected backup is [ENCRYPTED_FORMAT_VERSION]: an
  * envelope whose `data` is the encrypted plain backup (see [BackupCrypto]). Older apps don't know
- * that version, so they say it was made by a newer app rather than misreading it. The version goes
- * up only when a change would stop an older app reading new files.
+ * a version, so they say it was made by a newer app rather than misreading it. The version goes
+ * up only when a change would stop an older app reading new files. A backup holding basketball
+ * timeouts is [TIMEOUTS_FORMAT_VERSION], plain or encrypted, since an older app would read each
+ * timeout as a score.
  */
 object BackupFormat {
     const val FORMAT_VERSION = 1
     const val ENCRYPTED_FORMAT_VERSION = 2
+    const val TIMEOUTS_FORMAT_VERSION = 3
     private const val APP_TAG = "coaches-assistant"
 
     /** The backup as text: plain when [password] is null or blank, otherwise encrypted with it. */
     fun encode(data: BackupData, exportedAt: Long, password: String? = null): String {
-        val plain = plainJson(data, exportedAt).toString()
-        if (password.isNullOrEmpty()) return plain
+        if (password.isNullOrEmpty()) return plainJson(data, exportedAt, versionFor(data, FORMAT_VERSION)).toString()
+        val version = versionFor(data, ENCRYPTED_FORMAT_VERSION)
+        val plain = plainJson(data, exportedAt, version).toString()
         val header = JSONObject()
             .put("app", APP_TAG)
-            .put("formatVersion", ENCRYPTED_FORMAT_VERSION)
+            .put("formatVersion", version)
             .put("encrypted", true)
-        val aad = associatedData(ENCRYPTED_FORMAT_VERSION, BackupCrypto.ITERATIONS)
+        val aad = associatedData(version, BackupCrypto.ITERATIONS)
         val sealed = BackupCrypto.seal(plain.toByteArray(Charsets.UTF_8), password, aad)
         return header
             .put("iterations", sealed.iterations)
@@ -68,11 +72,13 @@ object BackupFormat {
     fun decode(text: String, password: String? = null): BackupData {
         val root = parseTop(text)
         val version = root.optInt("formatVersion", -1)
-        if (version > ENCRYPTED_FORMAT_VERSION) throw BackupFormatException(R.string.backup_from_newer_app)
+        if (version > TIMEOUTS_FORMAT_VERSION) throw BackupFormatException(R.string.backup_from_newer_app)
         if (version < 1) throw BackupFormatException(R.string.backup_damaged)
 
         if (root.optBoolean("encrypted", false)) {
-            if (version != ENCRYPTED_FORMAT_VERSION) throw BackupFormatException(R.string.backup_damaged)
+            if (version != ENCRYPTED_FORMAT_VERSION && version != TIMEOUTS_FORMAT_VERSION) {
+                throw BackupFormatException(R.string.backup_damaged)
+            }
             if (password == null) throw BackupPasswordRequiredException()
             val sealed = try {
                 SealedBackup(
@@ -94,9 +100,13 @@ object BackupFormat {
         return decodePlain(root)
     }
 
-    private fun plainJson(data: BackupData, exportedAt: Long): JSONObject = JSONObject().apply {
+    /** The version a backup of [data] is written as: [baseVersion], or the timeouts version if it has timeouts. */
+    private fun versionFor(data: BackupData, baseVersion: Int): Int =
+        if (data.gameEvents.any { it.type == EventType.TIMEOUT.name }) TIMEOUTS_FORMAT_VERSION else baseVersion
+
+    private fun plainJson(data: BackupData, exportedAt: Long, version: Int): JSONObject = JSONObject().apply {
         put("app", APP_TAG)
-        put("formatVersion", FORMAT_VERSION)
+        put("formatVersion", version)
         put("exportedAt", exportedAt)
         put("players", JSONArray(data.players.map(::playerJson)))
         put("games", JSONArray(data.games.map(::gameJson)))

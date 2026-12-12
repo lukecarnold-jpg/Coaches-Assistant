@@ -8,6 +8,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -141,6 +142,22 @@ class GameRepositoryTest {
     }
 
     @Test
+    fun substitute_refusesAPlayerDeletedFromTheRoster() = runBlocking {
+        // A sub alert can outlive the roster entry it names: the swap must refuse, not throw a
+        // foreign-key error that would crash the app.
+        val playerIds = addPlayers(6)
+        val onCourt = playerIds.take(5)
+        val bench = playerIds[5]
+        val game = newGame()
+        repository.selectStartingLineup(game.id, onCourt, maxSize = 5)
+        repository.deletePlayer(bench)
+
+        assertNull(repository.substitute(game.id, playerInId = bench, playerOutId = onCourt[0]))
+
+        assertEquals(onCourt.toSet(), repository.getLineup(game.id).onCourtIds)
+    }
+
+    @Test
     fun addTeamScore_forPlayer_incrementsTeamScoreOnly() = runBlocking {
         val playerIds = addPlayers(1)
         val game = newGame()
@@ -260,6 +277,31 @@ class GameRepositoryTest {
         val updated = database.gameDao().getById(game.id)!!
         assertTrue(updated.isFinished)
         assertTrue(repository.getLineup(game.id).onCourtIds.isEmpty())
+    }
+
+    @Test
+    fun endGame_whileTheClockRuns_keepsTheClockTimeTheEndEventRecords() = runBlocking {
+        val game = newGame()
+        repository.toggleTimer(game.id)
+
+        repository.endGame(game.id)
+
+        val finished = database.gameDao().getById(game.id)!!
+        assertNull(finished.timerLastStartedAt)
+        val endEvent = database.gameEventDao().getByGame(game.id).single { it.type == EventType.GAME_END.name }
+        assertEquals(endEvent.gameTimeMillis, finished.runningTimeMillis)
+    }
+
+    @Test
+    fun endGame_calledTwice_recordsOneEndEvent() = runBlocking {
+        val game = newGame()
+
+        repository.endGame(game.id)
+        val finishedAt = database.gameDao().getById(game.id)!!.finishedAt
+        repository.endGame(game.id)
+
+        assertEquals(1, database.gameEventDao().getByGame(game.id).count { it.type == EventType.GAME_END.name })
+        assertEquals(finishedAt, database.gameDao().getById(game.id)!!.finishedAt)
     }
 
     @Test

@@ -297,7 +297,7 @@ Tagged `v4.2.0` in October 2026.
 - Rosters and games are left out of Android's cloud backup unless it's end-to-end encrypted (Android 12+), and never on Android 11 and older
 - The API key field is marked as a password, so keyboards don't learn, suggest, or sync the key
 - The HTTP client doesn't follow redirects, so an API key is never resent to another address
-- Backups can be protected with a password (AES-256-GCM, key from PBKDF2-HMAC-SHA256); restoring an encrypted backup asks for its password first. Plain backups are unchanged and still restore in older versions
+- Backups can be protected with a password (AES-256-GCM, key from PBKDF2-HMAC-SHA256); restoring an encrypted backup asks for its password first. Backups without basketball timeouts are unchanged and still restore in older versions; one with timeouts is format version 3, which older versions refuse
 - Showing an API key, backing up or restoring, and deleting data ask for the phone's unlock when a screen lock is set (on Android 8 to 10, a fingerprint or face also counts); if the lock can't be checked, the action is refused with a message
 - API keys work only while the phone is unlocked (Android 9+). Saved keys move to the new key on first launch; an "Other" key is dropped when its endpoint moves to another host
 - The window refuses screenshots while an API key is shown
@@ -309,7 +309,15 @@ Tagged `v4.2.0` in October 2026.
 - The deprecated AndroidX Security Crypto library is no longer in the published app; only the transition build still includes it, to move keys saved by pre-4.2 builds
 
 **Basketball timeouts**
-- Basketball games have a Timeout button: two team timeouts per half, shown with how many are left, logged in the event log, and undoable from the snackbar. Calling one stops a running clock. The count resets at each half, and the other sports get timeouts later
+- Basketball games have a Timeout button: two team timeouts per half, shown with how many are left, logged in the event log, and undoable from the snackbar. Calling one stops a running clock. The count resets at each half, and the other sports get timeouts later. A backup with timeouts is marked so that older versions refuse it, rather than reading each timeout as a score
+
+**Fixes**
+- A substitution suggestion that names a player since deleted from the roster no longer crashes the app when Sub now is tapped; the swap is refused instead
+- Events are replayed in the order they were recorded, so a phone clock set back mid-game no longer changes playing time or which half a timeout counts in
+- Ending a game while its clock runs keeps the time the clock showed, and a second End Game does nothing
+- Restoring an encrypted backup no longer holds the screen while the backup is decrypted
+- A roster name with a line break exports on one line, so it imports back intact; exported dates and durations always use ASCII digits
+- Deleting a game's events also puts the game back in period 1, since the period changes are deleted with them
 
 ## Current repository review
 - Four modules: the phone app (`:app`), the data layer (`:shared`), the Wear OS app (`:wear`), and `:baselineprofile`, which generates the baseline profile and holds a startup benchmark.

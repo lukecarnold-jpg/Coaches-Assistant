@@ -32,7 +32,7 @@ The app is built with Kotlin, Jetpack Compose, Room, and an optional AI-powered 
 - Roster management
   - Add, edit, and remove players
   - Optional jersey number and optional sport-appropriate position
-  - CSV import and CSV export (per sport; the CSV format itself is unchanged — name and jersey number only)
+  - CSV import and CSV export (per sport; the columns are id, name, jersey number and position, and position is optional on import)
 - Game management
   - Create, select, and delete games
   - Flexible periods (2 halves, 3 periods, or 4 quarters) with configurable durations, defaulted per sport (e.g. 3 periods for Ice Hockey)
@@ -87,7 +87,7 @@ The app is built with Kotlin, Jetpack Compose, Room, and an optional AI-powered 
   - "Other" also requires an endpoint URL and model name, since it can point at any OpenAI-compatible service
   - "Other" endpoints must use `https://`, except servers on the local network (localhost, private IP ranges including Tailscale's `100.64.0.0/10`, and `.local`/`.lan`/single-label hostnames), which may use plain `http://` and can be used without an API key — e.g. `http://192.168.1.20:11434/v1/chat/completions` for Ollama
   - On Android 17+, reaching a server on the local network needs the "local network access" (Nearby devices) permission; the app asks for it when a local endpoint is saved or used, and explains how to turn it on if it was declined
-  - Back up all data (every sport's players, games, events, and lineups) to a JSON file, and restore it on this or another device; a restore replaces all current data after a confirmation, and a file that can't be read leaves everything unchanged. API keys aren't included. A backup can be protected with a password: it's then encrypted with AES-256-GCM under a key derived from the password (PBKDF2-HMAC-SHA256, 600,000 iterations), and it can't be opened without that password. Showing an API key, backing up or restoring, and deleting data ask for the phone's unlock when a screen lock is set. Android's own backup covers the display, substitution, and sport settings (not API keys). Rosters and games are included in Android's cloud backup only on Android 12 and later, and only when the phone's backup is end-to-end encrypted (which needs a screen lock)
+  - Back up all data (every sport's players, games, events, and lineups) to a JSON file, and restore it on this or another device; a restore replaces all current data after a confirmation, and a file that can't be read leaves everything unchanged. API keys aren't included. A backup can be protected with a password: it's then encrypted with AES-256-GCM under a key derived from the password (PBKDF2-HMAC-SHA256, 600,000 iterations), and it can't be opened without that password. A backup that holds basketball timeouts is marked so that older app versions refuse it rather than reading the timeouts as scores. Showing an API key, backing up or restoring, and deleting data ask for the phone's unlock when a screen lock is set. Android's own backup covers the display, substitution, and sport settings (not API keys). Rosters and games are included in Android's cloud backup only on Android 12 and later, and only when the phone's backup is end-to-end encrypted (which needs a screen lock)
   - Selectively delete the current sport's players, games, or events (other sports are untouched), or delete everything across every sport
 
 ## Watch app
@@ -359,8 +359,8 @@ The class filter matters: without it the run also includes the profile generator
 
 ## CSV and TXT notes
 
-- Roster CSV columns include:
-  - `id,name,jerseyNumber`
+- Roster CSV columns:
+  - `id,name,jerseyNumber,position` (position may be left out; files from before it existed still import)
 - Game export data includes metadata and event detail such as:
   - `gameId,gameTitle,opponent,createdAt,teamScoreAtExport,gameNotes,...`
 - Coaching notes export is plain text and includes a header plus the game notes body.

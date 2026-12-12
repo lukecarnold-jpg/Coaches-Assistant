@@ -22,6 +22,9 @@ interface PlayerDao {
     @Query("SELECT * FROM players WHERE sport = :sport ORDER BY jerseyNumber IS NULL, jerseyNumber, name COLLATE NOCASE")
     suspend fun getAllBySport(sport: String): List<PlayerEntity>
 
+    @Query("SELECT * FROM players WHERE id = :playerId")
+    suspend fun getById(playerId: Long): PlayerEntity?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(player: PlayerEntity): Long
 
@@ -81,7 +84,9 @@ interface GameDao {
 
 @Dao
 interface GameEventDao {
-    @Query("SELECT * FROM game_events WHERE gameId = :gameId ORDER BY timestamp DESC, id DESC")
+    // Ordered by id (auto-increment, so the order the app recorded them in), not by the phone's
+    // clock, which can be set back mid-game.
+    @Query("SELECT * FROM game_events WHERE gameId = :gameId ORDER BY id DESC")
     fun observeByGame(gameId: Long): Flow<List<GameEventEntity>>
 
     @Query(
@@ -93,7 +98,7 @@ interface GameEventDao {
     @Query("SELECT * FROM game_events WHERE id = :eventId")
     suspend fun getById(eventId: Long): GameEventEntity?
 
-    @Query("SELECT * FROM game_events WHERE gameId = :gameId ORDER BY timestamp ASC, id ASC")
+    @Query("SELECT * FROM game_events WHERE gameId = :gameId ORDER BY id ASC")
     suspend fun getByGame(gameId: Long): List<GameEventEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)

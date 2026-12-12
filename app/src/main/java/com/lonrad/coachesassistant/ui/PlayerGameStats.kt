@@ -69,7 +69,7 @@ fun calculatePlayerGameStats(
     val everOnCourt = onCourt.toMutableSet()
 
     // Process events chronologically to calculate stats and times
-    val sortedEvents = events.sortedWith(compareBy<GameEventEntity>({ it.timestamp }, { it.id }))
+    val sortedEvents = events.sortedBy { it.id }
 
     sortedEvents.forEach { event ->
         when (EventType.fromRaw(event.type)) {

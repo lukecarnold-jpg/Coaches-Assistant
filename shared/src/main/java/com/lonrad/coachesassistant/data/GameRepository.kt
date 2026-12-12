@@ -119,14 +119,17 @@ class GameRepository(
         }
     }
 
+    /** Ends the game (once): stops the clock and keeps its time, so the finished game shows it. */
     suspend fun endGame(gameId: Long) {
         database.withTransaction {
-            val game = gameDao.getById(gameId) ?: return@withTransaction
+            val game = gameDao.getById(gameId)?.takeUnless { it.isFinished } ?: return@withTransaction
             val endedAt = System.currentTimeMillis()
+            val gameTime = calculateCurrentGameTime(game)
             gameDao.update(
                 game.copy(
                     isFinished = true,
                     finishedAt = endedAt,
+                    runningTimeMillis = gameTime,
                     timerLastStartedAt = null,
                 ),
             )
@@ -137,7 +140,7 @@ class GameRepository(
                     timestamp = endedAt,
                     type = EventType.GAME_END.name,
                     note = "Game Ended",
-                    gameTimeMillis = calculateCurrentGameTime(game),
+                    gameTimeMillis = gameTime,
                 ),
             )
         }
@@ -209,6 +212,8 @@ class GameRepository(
             val lineup = getLineup(gameId)
 
             if (playerInId == null && playerOutId == null) return@withTransaction null
+            // A player deleted from the roster (say, while a sub alert was showing) can't be put on.
+            if (playerInId != null && playerDao.getById(playerInId) == null) return@withTransaction null
             if (playerOutId != null && playerOutId !in lineup.onCourtIds) return@withTransaction null
             if (playerInId != null && (playerInId in lineup.onCourtIds || playerInId in lineup.absentIds)) {
                 return@withTransaction null
@@ -390,9 +395,21 @@ class GameRepository(
                 cricketDao.deleteScorecardsBySport(sport.name)
                 cricketDao.deleteFieldPositionsBySport(sport.name)
                 gameDao.getAllBySport(sport.name).forEach { game ->
+                    // The period changes are gone with the events, so the game goes back to period 1 to
+                    // match them: otherwise timeouts called later count against a half the log doesn't reach.
                     if (sport.usesScorecards) {
-                        gameDao.update(game.copy(teamScore = 0, opponentScore = 0, extras = 0, teamWickets = 0, opponentWickets = 0))
+                        gameDao.update(
+                            game.copy(
+                                currentPeriod = 1,
+                                teamScore = 0,
+                                opponentScore = 0,
+                                extras = 0,
+                                teamWickets = 0,
+                                opponentWickets = 0,
+                            ),
+                        )
                     } else {
+                        gameDao.update(game.copy(currentPeriod = 1))
                         recalculateTotals(game.id)
                     }
                 }
