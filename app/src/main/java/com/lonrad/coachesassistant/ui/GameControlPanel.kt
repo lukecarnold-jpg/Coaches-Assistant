@@ -45,6 +45,7 @@ fun GameControlPanel(
     onCourtStats: List<PlayerGameStat>,
     onAddFoul: (Long, Int) -> Unit,
     onAddMvpVote: (Long) -> Unit,
+    onCallTimeout: () -> Unit,
     onAdvancePeriod: () -> Unit,
     onEndGame: () -> Unit,
     gameDayActive: Boolean,
@@ -126,6 +127,19 @@ fun GameControlPanel(
         }
 
         if (!selectedGame.isFinished) {
+            sportConfig.timeoutsPerHalf?.let { allowance ->
+                val left = allowance - events.timeoutsCalledInCurrentHalf(selectedGame)
+                OutlinedButton(onClick = onCallTimeout, enabled = left > 0, modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        if (left > 0) {
+                            pluralStringResource(R.plurals.timeout_button_left, left, left)
+                        } else {
+                            stringResource(R.string.timeout_button_none_left)
+                        },
+                    )
+                }
+            }
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(layout.smallGap),

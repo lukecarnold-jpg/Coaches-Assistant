@@ -68,6 +68,8 @@ fun eventDescription(
             ?.let { uiText(R.string.event_finished_period, it.groupValues[1].toInt()) }
             ?: UiText.Plain(event.note)
 
+        EventType.TIMEOUT -> uiText(R.string.event_team_timeout)
+
         EventType.GAME_END -> uiText(R.string.event_game_ended)
     }
 }
@@ -77,17 +79,6 @@ private val FINISHED_PERIOD_NOTE = Regex("""Finished Period (\d+)""")
 /** A date and time, e.g. when a game finished, in the language's usual format. */
 fun formatTime(timestamp: Long): String =
     DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, Locale.getDefault()).format(Date(timestamp))
-
-/**
- * Which period each of [events] happened in, by event id: one more than the periods finished
- * before it. A period's own end-of-period event counts as in that period.
- */
-fun eventPeriods(events: List<GameEventEntity>): Map<Long, Int> {
-    var period = 1
-    return events.sortedWith(compareBy({ it.timestamp }, { it.id })).associate { event ->
-        (event.id to period).also { if (event.type == EventType.PERIOD_CHANGE.name) period++ }
-    }
-}
 
 /**
  * How the game clock read [elapsedMillis] into a period: the time left, since the clock counts

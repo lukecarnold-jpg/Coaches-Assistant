@@ -322,6 +322,7 @@
     <string name="team_adjustment">Team adjustment</string>
     <string name="removed_player">Removed player</string>
     <string name="event_mvp_vote">%1$s MVP vote</string>
+    <string name="event_team_timeout">Team timeout</string>
     <string name="event_finished_period">Finished Period %1$d</string>
     <string name="event_game_ended">Game Ended</string>
     <!-- When an event happened: its period, the game clock then, and the time of day, e.g. "Q2 07:00 · 3:41 PM". -->
@@ -437,6 +438,12 @@
     <string name="msg_undone">Undone.</string>
     <string name="msg_undo_stale">Couldn\'t undo: that\'s already been changed.</string>
     <string name="msg_period_time_up">This period\'s time is up. Move to the next period or adjust the clock.</string>
+    <string name="msg_no_timeouts_left">No timeouts left this half.</string>
+    <string name="timeout_button_none_left">No timeouts left</string>
+    <plurals name="timeout_button_left">
+        <item quantity="one">Timeout (%d left)</item>
+        <item quantity="other">Timeouts (%d left)</item>
+    </plurals>
     <string name="msg_clock_reset">Clock reset to %1$s.</string>
     <string name="clock_too_early">Can\'t set the clock back past %1$s: something was already recorded then this period, and moving before it would lose playing time.</string>
     <string name="msg_backup_saved">Backup saved: %1$s and %2$s across all sports.</string>

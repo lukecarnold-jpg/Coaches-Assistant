@@ -322,6 +322,7 @@
     <string name="team_adjustment">Ajustement d’équipe</string>
     <string name="removed_player">Joueur retiré</string>
     <string name="event_mvp_vote">Vote MVP pour %1$s</string>
+    <string name="event_team_timeout">Temps mort de l\'équipe</string>
     <string name="event_finished_period">Fin de la période %1$d</string>
     <string name="event_game_ended">Match terminé</string>
     <string name="event_when">%1$s %2$s · %3$s</string>
@@ -438,6 +439,12 @@
     <string name="msg_undone">Annulé.</string>
     <string name="msg_undo_stale">Impossible d’annuler : cela a déjà été modifié.</string>
     <string name="msg_period_time_up">Le temps de cette période est écoulé. Passez à la période suivante ou ajustez le chrono.</string>
+    <string name="msg_no_timeouts_left">Plus de temps morts cette mi-temps.</string>
+    <string name="timeout_button_none_left">Plus de temps morts</string>
+    <plurals name="timeout_button_left">
+        <item quantity="one">Temps mort (%d restant)</item>
+        <item quantity="other">Temps morts (%d restants)</item>
+    </plurals>
     <string name="msg_clock_reset">Chrono remis à %1$s.</string>
     <string name="clock_too_early">Impossible de reculer le chrono avant %1$s : un événement a déjà été enregistré à ce moment de la période, et revenir plus tôt ferait perdre du temps de jeu.</string>
     <string name="msg_backup_saved">Sauvegarde enregistrée : %1$s et %2$s pour tous les sports.</string>

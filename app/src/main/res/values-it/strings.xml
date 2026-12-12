@@ -322,6 +322,7 @@
     <string name="team_adjustment">Correzione di squadra</string>
     <string name="removed_player">Giocatore rimosso</string>
     <string name="event_mvp_vote">Voto MVP a %1$s</string>
+    <string name="event_team_timeout">Time-out della squadra</string>
     <string name="event_finished_period">Fine del periodo %1$d</string>
     <string name="event_game_ended">Partita terminata</string>
     <string name="event_when">%1$s %2$s · %3$s</string>
@@ -438,6 +439,12 @@
     <string name="msg_undone">Annullato.</string>
     <string name="msg_undo_stale">Impossibile annullare: è già stato modificato.</string>
     <string name="msg_period_time_up">Il tempo di questo periodo è scaduto. Passa al periodo successivo o regola il cronometro.</string>
+    <string name="msg_no_timeouts_left">Nessun time-out rimasto in questo tempo.</string>
+    <string name="timeout_button_none_left">Nessun time-out rimasto</string>
+    <plurals name="timeout_button_left">
+        <item quantity="one">Time-out (%d rimasto)</item>
+        <item quantity="other">Time-out (%d rimasti)</item>
+    </plurals>
     <string name="msg_clock_reset">Cronometro riportato a %1$s.</string>
     <string name="clock_too_early">Impossibile riportare il cronometro prima di %1$s: in quel momento del periodo è già stato registrato qualcosa, e tornare più indietro farebbe perdere tempo di gioco.</string>
     <string name="msg_backup_saved">Backup salvato: %1$s e %2$s di tutti gli sport.</string>

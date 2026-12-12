@@ -312,6 +312,30 @@ class GameRepository(
         }
     }
 
+    /**
+     * Logs a timeout for our team and stops the clock if it's running. Refused (null) when the
+     * team has already called [timeoutsPerHalf] in the current half, or the game is finished.
+     */
+    suspend fun callTimeout(gameId: Long, timeoutsPerHalf: Int): Long? =
+        database.withTransaction {
+            val game = gameDao.getById(gameId)?.takeUnless { it.isFinished } ?: return@withTransaction null
+            if (gameEventDao.getByGame(gameId).timeoutsCalledInCurrentHalf(game) >= timeoutsPerHalf) {
+                return@withTransaction null
+            }
+            val gameTime = calculateCurrentGameTime(game)
+            if (game.timerLastStartedAt != null) {
+                gameDao.update(game.copy(runningTimeMillis = gameTime, timerLastStartedAt = null))
+            }
+            gameEventDao.insert(
+                GameEventEntity(
+                    gameId = gameId,
+                    timestamp = System.currentTimeMillis(),
+                    type = EventType.TIMEOUT.name,
+                    gameTimeMillis = gameTime,
+                ),
+            )
+        }
+
     /** Stops the clock if it's running; unlike [toggleTimer], never starts it. */
     suspend fun stopTimer(gameId: Long) {
         database.withTransaction {

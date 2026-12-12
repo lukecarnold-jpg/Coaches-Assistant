@@ -106,7 +106,7 @@ presentation helpers:
 - `FileExport.kt` - shared file-export launcher.
 - `DeviceAuth.kt` - asks for the phone's unlock (`confirmDeviceUnlock`) before showing a key, moving a backup, or deleting data.
 - `BackupPasswordDialog.kt` - asks for a backup's password, twice when saving.
-- `SportConfig.kt` - sport-specific rules: players on court and the minimum to field a team, scoring, periods, positions, and infractions.
+- `SportConfig.kt` - sport-specific rules: players on court and the minimum to field a team, scoring, periods, positions, infractions, and team timeouts per half.
 - `SportPreferences.kt` - remembers the last selected sport.
 - `CricketGameScreen.kt` / `CricketField.kt` - cricket's Game tab: the score, a scorecard per player, and the field plan diagram.
 - `CricketViewModel.kt` / `CricketStats.kt` - cricket's scorecards, field plans, and season totals (averages, strike rate, economy).
@@ -132,7 +132,7 @@ The data package lives in the `:shared` module
 can use it too. It defines the multi-sport domain model and local Room database:
 
 - `Sport.kt` - supported sport enum and sport metadata.
-- `Entities.kt` - Room entities for players, games, game events, and each game's lineup (`game_players`: who's on court or absent).
+- `Entities.kt` - Room entities for players, games, game events, and each game's lineup (`game_players`: who's on court or absent), with the event helpers that need them: event periods, halves, and timeouts used per half.
 - `Dao.kt` - Room data access objects.
 - `AppDatabase.kt` - Room database, version 15, and migrations; secure delete on every open, and compaction after clearing data.
 - `GameRepository.kt` - repository operations used by the view models.
@@ -264,7 +264,8 @@ emulator. Those needing Android use Robolectric:
   schema assets) - the repository against an in-memory Room database, database
   security settings, database migrations (from the exported schemas), backup
   format (plain and encrypted) and restore, CSV import and export, event types,
-  game totals, MVP votes, and the phone–watch message formats.
+  game totals, MVP votes, team timeouts (`TimeoutTest`: the allowance per half and
+  refusals), and the phone–watch message formats.
 - `ui/` - player and season stats, playing-time targets, sport configuration,
   confirmation and other message text, the clock editor, keep-screen-on, the
   `AppViewModel`, `GameSyncViewModel`, and `TrainingViewModel` (with a fake AI provider), and

@@ -94,4 +94,12 @@ class SportConfigTest {
         assertEquals("P2", game.copy(periodCount = 3).periodLabel().english())
         assertEquals("Q2", game.copy(periodCount = 4).periodLabel().english())
     }
+
+    @Test
+    fun timeouts_areOnlyInBasketballForNow() {
+        assertEquals(2, Sport.BASKETBALL.config.timeoutsPerHalf)
+        Sport.entries.filterNot { it == Sport.BASKETBALL }.forEach { sport ->
+            assertEquals("${sport.name} has no timeouts yet", null, sport.config.timeoutsPerHalf)
+        }
+    }
 }

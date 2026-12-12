@@ -41,6 +41,7 @@ The app is built with Kotlin, Jetpack Compose, Room, and an optional AI-powered 
   - Live substitutions and multi-sub workflows, with numbered badges showing which bench player is paired with which outgoing court player
   - Uneven changes: a player can come on without a swap (e.g. arriving late to a short-handed side, up to a full side) or go off without a replacement (e.g. injured), with a note when that leaves the side below its minimum; these show in the event log as "comes on" / "goes off" and can be undone like any substitution
   - Countdown timer with start, stop, reset, and manual adjustment; it stops itself when the period runs out, and game time is never counted past the end of a period
+  - Team timeouts (basketball, 2 per half): the Timeout button shows how many are left in the current half, logs the timeout in the event log, and stops a running clock. Once a half's timeouts are used the button is disabled, and the count resets at the next half. Only our team's timeouts are counted, and the other sports don't have timeouts yet
   - Per-player on-court shift timer that starts from 0 the moment a player is subbed on and freezes when they're subbed off, tracked against the game clock rather than wall-clock time
   - Game stats cards lead with an ON COURT/BENCH status badge and a live time (current shift length while on court, elapsed bench time since their last sub-off while benched)
   - Equal-share playing-time targets: each available (non-absent) player's share of the game's on-court time, shown on player cards and game stats with how far they are behind or ahead of an even share so far; the substitution list puts the bench player furthest behind first
@@ -50,7 +51,7 @@ The app is built with Kotlin, Jetpack Compose, Room, and an optional AI-powered 
   - Per-game attendance management
   - Coaching notes with TXT export
   - Event editing and deletion
-  - Undo from the snackbar after a score, team or opponent adjustment, infraction, MVP vote, or substitution (a batch of subs undoes as one); a substitution is only undone if its players are still where it put them
+  - Undo from the snackbar after a score, team or opponent adjustment, infraction, MVP vote, timeout, or substitution (a batch of subs undoes as one); a substitution is only undone if its players are still where it put them
   - End-game workflow
   - Game Day mode (Android 10+): a button on the Game screen silences notifications until that game's End Game (or the game is deleted). It's the app's own "Game day" Do Not Disturb mode, letting through calls from starred contacts, repeat callers, and alarms; the first time, the app explains and opens the system screen to grant Do Not Disturb (Modes) access
 - Game history
@@ -354,7 +355,7 @@ The class filter matters: without it the run also includes the profile generator
 - `cricket_scorecards`: one player's batting, bowling (in balls, so partial overs add up), and fielding in one cricket game; deleting the player keeps the row (its runs still count), deleting the game removes it
 - `cricket_field_positions`: each cricket game's field plan, one player per position
 - `game_players`: each game's on-court and absent players, one row per player; rows cascade-delete with their game or player
-- `game_events`: event timeline entries (lineup, substitutions, team score, opponent score, per-player infractions, MVP votes, period changes, game end) — the `FOUL` event type is shared across sports and relabeled per sport in the UI (Foul/Penalty/Card/Free Kick)
+- `game_events`: event timeline entries (lineup, substitutions, team score, opponent score, per-player infractions, MVP votes, period changes, team timeouts, game end) — the `FOUL` event type is shared across sports and relabeled per sport in the UI (Foul/Penalty/Card/Free Kick)
 
 ## CSV and TXT notes
 

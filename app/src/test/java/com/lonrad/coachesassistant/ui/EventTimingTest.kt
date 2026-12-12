@@ -2,6 +2,7 @@ package com.lonrad.coachesassistant.ui
 
 import com.lonrad.coachesassistant.data.EventType
 import com.lonrad.coachesassistant.data.GameEventEntity
+import com.lonrad.coachesassistant.data.eventPeriods
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

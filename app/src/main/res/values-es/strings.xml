@@ -322,6 +322,7 @@
     <string name="team_adjustment">Ajuste del equipo</string>
     <string name="removed_player">Jugador eliminado</string>
     <string name="event_mvp_vote">Voto MVP para %1$s</string>
+    <string name="event_team_timeout">Tiempo muerto del equipo</string>
     <string name="event_finished_period">Fin del periodo %1$d</string>
     <string name="event_game_ended">Partido terminado</string>
     <string name="event_when">%1$s %2$s · %3$s</string>
@@ -438,6 +439,12 @@
     <string name="msg_undone">Deshecho.</string>
     <string name="msg_undo_stale">No se ha podido deshacer: eso ya ha cambiado.</string>
     <string name="msg_period_time_up">Se ha acabado el tiempo de este periodo. Pasa al siguiente periodo o ajusta el reloj.</string>
+    <string name="msg_no_timeouts_left">No quedan tiempos muertos en esta mitad.</string>
+    <string name="timeout_button_none_left">Sin tiempos muertos</string>
+    <plurals name="timeout_button_left">
+        <item quantity="one">Tiempo muerto (%d restante)</item>
+        <item quantity="other">Tiempos muertos (%d restantes)</item>
+    </plurals>
     <string name="msg_clock_reset">Reloj reiniciado a %1$s.</string>
     <string name="clock_too_early">No se puede retrasar el reloj más allá de %1$s: ya se registró algo en ese momento de este periodo, y retroceder más perdería tiempo de juego.</string>
     <string name="msg_backup_saved">Copia guardada: %1$s y %2$s de todos los deportes.</string>
