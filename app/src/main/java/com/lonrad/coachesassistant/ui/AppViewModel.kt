@@ -462,6 +462,21 @@ class AppViewModel(
         }
     }
 
+    /** Our team calls a timeout; refused once the half's allowance (SportConfig.timeoutsPerHalf) is used. */
+    fun callTimeout() {
+        val gameId = selectedGameIdOrAsk() ?: return
+        val allowance = sport.config.timeoutsPerHalf ?: return
+
+        launchSafely {
+            val eventId = repository.callTimeout(gameId, allowance)
+            if (eventId == null) {
+                _messages.emit(UiMessage(uiText(R.string.msg_no_timeouts_left)))
+            } else {
+                announceUndoable(listOf(eventId))
+            }
+        }
+    }
+
     /**
      * Reports the action that recorded [eventIds] with an Undo that reverses exactly those events
      * (see GameRepository.undoEvents). [text] defaults to the event log's description of the one event.

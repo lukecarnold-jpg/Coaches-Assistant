@@ -15,6 +15,9 @@ enum class EventType {
     MVP_VOTE,
     PERIOD_CHANGE,
     GAME_END,
+
+    /** Our team called a timeout (see GameRepository.callTimeout). */
+    TIMEOUT,
     ;
 
     /** Whether the event log can correct this event's points: scores and infraction adjustments. */
@@ -25,10 +28,10 @@ enum class EventType {
      * Whether this event can be removed (or undone) on its own. A substitution is removed by
      * swapping its players back. Lineup, period, and game-end events change more than the event
      * itself (the whole lineup, the period, the clock), and playing time is counted from them, so
-     * they stay.
+     * they stay. A timeout only counts against the team's allowance, so it can go.
      */
     val isRemovable: Boolean
-        get() = this == SUBSTITUTION || this == SCORE || this == OPPONENT_SCORE || this == FOUL || this == MVP_VOTE
+        get() = this == SUBSTITUTION || this == SCORE || this == OPPONENT_SCORE || this == FOUL || this == MVP_VOTE || this == TIMEOUT
 
     companion object {
         fun fromRaw(raw: String): EventType = entries.firstOrNull { it.name == raw } ?: SCORE
@@ -207,6 +210,30 @@ fun GameEntity.currentGameTimeMillis(now: Long = System.currentTimeMillis()): Lo
 fun latestEventTimeThisPeriod(events: List<GameEventEntity>, periodDurationMillis: Long): Long =
     events.takeLastWhile { it.type != EventType.PERIOD_CHANGE.name }
         .maxOfOrNull { capToPeriod(it.gameTimeMillis, periodDurationMillis) } ?: 0L
+
+/**
+ * Which period each of [events] happened in, by event id: one more than the periods finished
+ * before it. A period's own end-of-period event counts as in that period.
+ */
+fun eventPeriods(events: List<GameEventEntity>): Map<Long, Int> {
+    var period = 1
+    return events.sortedWith(compareBy({ it.timestamp }, { it.id })).associate { event ->
+        (event.id to period).also { if (event.type == EventType.PERIOD_CHANGE.name) period++ }
+    }
+}
+
+/**
+ * Which half [period] falls in, with a game's [periodCount] periods split evenly between two halves:
+ * 2 halves of one period each, or 4 quarters with two in each half.
+ */
+fun halfOfPeriod(period: Int, periodCount: Int): Int = (period - 1) / maxOf(1, periodCount / 2)
+
+/** The timeouts our team has called in the half [game] is in now (see [EventType.TIMEOUT]). */
+fun List<GameEventEntity>.timeoutsCalledInCurrentHalf(game: GameEntity): Int {
+    val periods = eventPeriods(this)
+    val half = halfOfPeriod(game.currentPeriod, game.periodCount)
+    return count { it.type == EventType.TIMEOUT.name && halfOfPeriod(periods.getValue(it.id), game.periodCount) == half }
+}
 
 /**
  * [timeMillis] kept within a period of [periodDurationMillis] (or just non-negative if the period

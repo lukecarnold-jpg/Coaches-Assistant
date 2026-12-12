@@ -132,6 +132,7 @@ fun calculatePlayerGameStats(
 
             EventType.OPPONENT_SCORE,
             EventType.MVP_VOTE,
+            EventType.TIMEOUT,
             -> {}
         }
     }

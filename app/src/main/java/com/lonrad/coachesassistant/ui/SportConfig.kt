@@ -64,6 +64,8 @@ data class SportConfig(
      * defender who rotates like the rest).
      */
     val keeperPosition: String? = null,
+    /** Team timeouts each team can call per half, where the sport has them; null where it has none. */
+    val timeoutsPerHalf: Int? = null,
 )
 
 /**
@@ -153,6 +155,7 @@ val Sport.config: SportConfig
                 ScoreOption(UiText.Plain("+3"), 3),
             ),
             infraction = Infraction.FOUL,
+            timeoutsPerHalf = 2,
         )
 
         Sport.NETBALL -> SportConfig(

@@ -308,6 +308,9 @@ Tagged `v4.2.0` in October 2026.
 - Taps on a covered screen are ignored on Android 8 to 11
 - The deprecated AndroidX Security Crypto library is no longer in the published app; only the transition build still includes it, to move keys saved by pre-4.2 builds
 
+**Basketball timeouts**
+- Basketball games have a Timeout button: two team timeouts per half, shown with how many are left, logged in the event log, and undoable from the snackbar. Calling one stops a running clock. The count resets at each half, and the other sports get timeouts later
+
 ## Current repository review
 - Four modules: the phone app (`:app`), the data layer (`:shared`), the Wear OS app (`:wear`), and `:baselineprofile`, which generates the baseline profile and holds a startup benchmark.
 - `./gradlew testDebugUnitTest` passes 300 tests on the JVM (Robolectric where Android is needed), and `./gradlew connectedDebugAndroidTest` runs one instrumented smoke test on an emulator; `./gradlew lintDebug` has no errors, and its warnings are newer dependency versions being available (plus, on the watch, a suggestion to add data extraction rules, though the watch stores no data); `./gradlew spotlessCheck` passes; `./gradlew assembleRelease` builds with R8 minification, resource shrinking, and the baseline profile.
